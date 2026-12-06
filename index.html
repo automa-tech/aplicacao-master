@@ -131,6 +131,19 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
 #painelNC152 #blocoRecalibragem152 .nc-campos175{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 #painelNC152 #blocoRecalibragem152 .nc-campos175 label{margin-top:14px}
 @media(max-width:650px){#painelNC152 #blocoRecalibragem152 .nc-campos175{grid-template-columns:1fr}}
+  .senha-campo{position:relative}
+  .senha-campo input{padding-right:50px}
+  .senha-campo button{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:38px;height:35px;margin:0;padding:7px;background:transparent;color:#526174;box-shadow:none}
+  .senha-campo svg{width:20px;height:20px;vertical-align:middle}
+  #campoLeitorMaster textarea{width:100%;resize:none;border:1px solid #d1d8e1;border-radius:9px;padding:10px;-webkit-text-security:disc;}
+  #confirmaMaster{border:0;border-radius:16px;width:min(90vw,520px);max-height:85vh;padding:24px;color:#162b42}
+  #confirmaMaster::backdrop{background:#0e223c99}
+  #detalhesConfirmaMaster{white-space:pre-line;text-align:left}
+  .ordena-master{display:inline;background:none;color:inherit;border:0;border-radius:3px;padding:0;margin:0;width:auto;box-shadow:none;font:inherit;text-align:inherit;cursor:pointer}
+  .ordena-master:hover{background:transparent;text-decoration:underline}
+  #opcoesAcessosMaster{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.6rem;margin:1rem 0}
+  #opcoesAcessosMaster label{display:flex;align-items:center;gap:.5rem;margin:0;font-weight:400}
+  #opcoesAcessosMaster input,#auditoriaAtivaMaster{width:auto;margin:0}
 </style>
 </head>
 <body>
@@ -143,8 +156,13 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <label for="matricula">Matrícula</label>
         <input id="matricula" name="matricula" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="Digite sua matrícula" required pattern="[0-9]{1,20}">
         <label for="senha">Senha</label>
-        <input id="senha" name="senha" type="password" autocomplete="off" maxlength="256" placeholder="Digite sua senha" required>
+        <div class="senha-campo">
+          <input id="senha" name="senha" type="password" autocomplete="off" maxlength="256" placeholder="Digite sua senha" required>
+          <button type="button" id="verSenhaMaster" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.7"/><path id="ocultaSenhaMaster" d="M4 4l16 16" style="display:none"/></svg></button>
+        </div>
         <button id="entrar" type="submit">Entrar</button>
+        <button id="modoLeitorMaster" type="button" class="secundario" aria-expanded="false" aria-controls="campoLeitorMaster">Entrar com QR Code</button>
+        <div id="campoLeitorMaster" hidden><label for="qrMaster">Leia o QR Code com o leitor</label><textarea id="qrMaster" rows="2" maxlength="280" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></div>
       </form>
       <form id="formTroca162" autocomplete="off" hidden>
         <h3>Troca obrigatória de senha</h3>
@@ -195,18 +213,18 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <div style="overflow-x:auto"><table class="tabela-componentes"><thead><tr><th>Código</th><th>Componente</th><th>Tipo</th><th>%</th></tr></thead><tbody id="componentesOP"></tbody></table></div>
         <div class="campo-grupo">
           <div><label for="injetoraOP">Injetora</label><select id="injetoraOP" style="width:100%;padding:13px;border:1px solid #d1d8e1;border-radius:9px"></select></div>
-          <div><label for="caixasOP">Quantidade de caixas</label><input id="caixasOP" type="number" min="1" step="1" placeholder="Caixas"></div>
+          <div><label for="caixasOP" id="rotuloCaixasMaster">Quantidade de caixas</label><input id="caixasOP" type="number" min="1" step="1" placeholder="Caixas"></div>
         </div>
-        <label for="frascosOP">Frascos por caixa</label><input id="frascosOP" type="number" min="1" step="1" placeholder="Frascos por caixa">
+        <div id="grupoFrascosMaster"><label for="frascosOP">Frascos por caixa</label><input id="frascosOP" type="number" min="1" step="1"></div>
         <form id="formAplicacao150" autocomplete="off">
-          <h3>Registro de aplicação e contraprova inicial</h3>
+          <h3 id="tituloRegistroMaster">Registro de aplicação e contraprova inicial</h3>
           <div class="campo-grupo">
             <div><label for="dosador150">Dosador</label><select id="dosador150" required><option value="">Selecione o dosador</option></select></div>
             <div><label for="responsavel150">Responsável</label><input id="responsavel150" required maxlength="100" placeholder="Nome do responsável"></div>
             <div><label for="real150">Master real aplicado (%)</label><input id="real150" required inputmode="decimal"></div>
             <div><label for="contra150">Contraprova inicial (%)</label><input id="contra150" required inputmode="decimal"></div>
           </div>
-          <div id="previa150" class="notice">Informe o percentual real e a contraprova para visualizar a faixa de tolerância relativa de ±5% (valor configurado no servidor).</div>
+          <div id="previa150" class="notice">Informe a contraprova para verificar a faixa da estrutura.</div>
           <button id="salvarAplicacao150" type="submit">Registrar aplicação</button>
           <div id="avisoAplicacao150" class="notice" role="status" aria-live="polite">Nenhuma aplicação registrada nesta consulta.</div>
         </form>
@@ -217,6 +235,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           <div id="blocoRecalibragem152">
             <div class="nc-campos175"><div><label for="responsavelRecalibragem152">Responsável pela recalibragem</label>
             <input id="responsavelRecalibragem152" maxlength="100" autocomplete="off" placeholder="Informe quem recalibrou o dosador"></div>
+            <div><label for="novoRealMaster">Novo real aplicado (%)</label><input id="novoRealMaster" inputmode="decimal" autocomplete="off"></div>
             <div><label for="novaContraprova152">Nova contraprova (%)</label><input id="novaContraprova152" inputmode="decimal" autocomplete="off"></div></div>
             <button id="confirmarRecalibragem152" type="button">Confirmar recalibragem e validar segunda contraprova</button>
           </div>
@@ -230,7 +249,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
             <div id="passoOutlook155" class="resultado" hidden>
               <p id="avisoOutlook155">E-mail preparado. Abra o Outlook, confira os destinatários e envie.</p>
               <button id="abrirOutlook155" type="button">Abrir Outlook com e-mail preparado</button>
-              <button id="confirmarRetorno155" type="button" class="secundario" hidden>Já abri o Outlook — continuar</button>
+              <button id="copiarEmailMaster" type="button" class="secundario">Copiar e-mail completo</button><button id="confirmarRetorno155" type="button" class="secundario" hidden>Já abri o Outlook — continuar</button>
             </div>
             <div class="notice">O e-mail será preparado no aplicativo de e-mail padrão. Confira e selecione os destinatários antes de enviar.</div>
           </div>
@@ -245,7 +264,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     </section>
     <section id="telaGestao" hidden>
       <div class="gestao-shell"><aside class="gestao-sidebar"><div class="gestao-brand"><img src="logo-spiltag.png" alt="Spiltag"></div><nav class="abas-gestao" aria-label="Menu da Gestão">
- <div class="nav-label">VISÃO GERAL</div><button id="abaPainel157" class="ativo" type="button"><span class="nav-symbol" aria-hidden="true">▦</span><span>Painel geral</span></button><div class="nav-label">OPERAÇÃO</div><button id="abaRegistros157" type="button"><span class="nav-symbol" aria-hidden="true">▤</span><span>Registros de aplicação</span></button><button id="abaHistorico156" type="button"><span class="nav-symbol" aria-hidden="true">◷</span><span>Consultas e contraprovas</span></button><div class="nav-label">IMPORTAÇÃO</div><button id="abaImportacao" type="button"><span class="nav-symbol" aria-hidden="true">⇧</span><span>Importar estruturas</span></button><div class="nav-label">CADASTROS</div><button id="abaInjetoras" type="button"><span class="nav-symbol" aria-hidden="true">⚙</span><span>Injetoras</span></button><button id="abaAditivos" type="button"><span class="nav-symbol" aria-hidden="true">◈</span><span>Aditivos</span></button><button id="abaDosadores" type="button"><span class="nav-symbol" aria-hidden="true">▣</span><span>Dosadores</span></button><button id="abaConfig173" type="button"><span class="nav-symbol">⚙</span><span>Tolerância e avisos</span></button><div class="nav-label">ADMINISTRAÇÃO</div><button id="abaUsuarios160" type="button"><span class="nav-symbol" aria-hidden="true">♙</span><span>Usuários</span></button></nav><div class="gestao-sidebar-bottom"><button id="voltarGestao" class="gestao-voltar" type="button">⌂ &nbsp; Voltar ao início</button></div></aside><div class="gestao-workspace"><div class="gestao-topbar"><div class="gestao-topbar-icon">▦</div><div><div class="gestao-topbar-title">Sistema de Aplicação de Master</div><div class="gestao-topbar-subtitle" id="gestaoTituloSecao">Painel de Gestão</div></div><div class="gestao-topbar-right"><span class="gestao-status"><span class="bolinha online"></span> Sistema interno</span><span class="gestao-perfil">GESTÃO</span></div></div><div class="gestao-content">
+ <div class="nav-label">VISÃO GERAL</div><button id="abaPainel157" class="ativo" type="button"><span class="nav-symbol" aria-hidden="true">▦</span><span>Painel geral</span></button><div class="nav-label">OPERAÇÃO</div><button id="abaRegistros157" type="button"><span class="nav-symbol" aria-hidden="true">▤</span><span>Registros de aplicação</span></button><button id="abaHistorico156" type="button"><span class="nav-symbol" aria-hidden="true">◷</span><span>Consultas e contraprovas</span></button><div class="nav-label">IMPORTAÇÃO</div><button id="abaImportacao" type="button"><span class="nav-symbol" aria-hidden="true">⇧</span><span>Importar estruturas</span></button><div class="nav-label">CADASTROS</div><button id="abaInjetoras" type="button"><span class="nav-symbol" aria-hidden="true">⚙</span><span>Injetoras</span></button><button id="abaAditivos" type="button"><span class="nav-symbol" aria-hidden="true">◈</span><span>Aditivos</span></button><button id="abaDosadores" type="button"><span class="nav-symbol" aria-hidden="true">▣</span><span>Dosadores</span></button><button id="abaConfig173" type="button"><span class="nav-symbol">⚙</span><span>Tolerância e avisos</span></button><div class="nav-label">ADMINISTRAÇÃO</div><button id="abaUsuarios160" type="button"><span class="nav-symbol" aria-hidden="true">♙</span><span>Usuários</span></button><button id="abaAcessosMaster" type="button" hidden><span class="nav-symbol" aria-hidden="true">⚙</span><span>Configurações gerais</span></button></nav><div class="gestao-sidebar-bottom"><button id="voltarGestao" class="gestao-voltar" type="button">⌂ &nbsp; Voltar ao início</button></div></aside><div class="gestao-workspace"><div class="gestao-topbar"><div class="gestao-topbar-icon">▦</div><div><div class="gestao-topbar-title">Sistema de Aplicação de Master</div><div class="gestao-topbar-subtitle" id="gestaoTituloSecao">Painel de Gestão</div></div><div class="gestao-topbar-right"><span class="gestao-status"><span class="bolinha online"></span> Sistema interno</span><span class="gestao-perfil">GESTÃO</span></div></div><div class="gestao-content">
       <div id="painelGeral157">
         <h3>Painel Geral — Consumo estimado de materiais</h3>
         <div class="dash-filtros">
@@ -253,6 +272,8 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           <div><label for="dataFim157">Data final</label><input type="date" id="dataFim157"></div>
           <div><label for="injetoraFiltro157">Injetora</label><select id="injetoraFiltro157"><option value="">Todas</option></select></div>
           <div><label for="statusFiltro157">Status</label><select id="statusFiltro157"><option value="">Todos</option><option value="CONFORME">Conforme</option><option value="NAO_CONFORME">Não conforme</option></select></div>
+          <div><label for="masterFiltro">Código de Master</label><input id="masterFiltro" list="mastersFiltro" type="search" autocomplete="off"><datalist id="mastersFiltro"></datalist></div>
+          <div id="grupoTipoMaster" hidden><label for="tipoFiltroMaster">Tipo de registro</label><select id="tipoFiltroMaster"><option value="">Todos</option><option value="APLICACAO">Aplicação inicial</option><option value="AUDITORIA">Auditoria</option></select></div>
         </div>
         <div class="dash-acoes"><button id="consultarPainel157" type="button">Consultar</button><button id="atualizarPainel157" class="secundario" type="button">Atualizar</button><button id="exportarPainel157" class="secundario" type="button">Exportar Excel</button></div>
         <div id="avisoPainel157" class="notice" role="status" aria-live="polite">Carregando indicadores...</div>
@@ -263,9 +284,9 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <div id="detalheMaster157" class="dash-detalhe" hidden></div>
         <h3>Últimos 10 registros</h3><div class="dash-tabela"><table><thead><tr><th>Data</th><th>OP</th><th>Produto</th><th>Injetora</th><th>Estrutura</th><th>Última contraprova</th><th>Master</th><th>Aditivo</th><th>Status</th><th>Responsável</th></tr></thead><tbody id="tabelaRecentes157"></tbody></table></div>
         <button id="verTodos157" type="button" class="secundario">Ver todos os registros</button>
-        <p style="text-align:left;font-size:12px">Estimativa: a última contraprova é aplicada à quantidade total registrada. Não representa consumo físico medido.</p>
+        <p id="notaConsumoMaster" style="text-align:left;font-size:12px">Consumo estimado pela última contraprova de cada registro.</p>
       </div>
-      <div id="painelRegistros157" hidden><h3>Registros de aplicações</h3><p style="text-align:left">Registros do período e filtros selecionados.</p><div id="avisoRegistros157" class="notice"></div><div class="dash-tabela"><table><thead><tr><th>Data</th><th>OP</th><th>Produto</th><th>Injetora</th><th>Produção (kg)</th><th>Economia (kg)</th><th>Adicional (kg)</th><th>Status</th></tr></thead><tbody id="tabelaRegistros157"></tbody></table></div><div class="acoes-registros172"><button id="abrirHistorico157" type="button" class="secundario">Consultar contraprovas por OP</button><button id="exportarRegistros172" type="button">Exportar relatório Excel</button></div></div>
+      <div id="painelRegistros157" hidden><h3>Registros de aplicações</h3><p style="text-align:left">Registros do período e filtros selecionados.</p><div id="avisoRegistros157" class="notice"></div><div class="dash-tabela"><table><thead><tr><th>Data</th><th>OP</th><th>Produto</th><th>Injetora</th><th>Produção (kg)</th><th>Economia (kg)</th><th>Adicional (kg)</th><th>Status</th><th>Primeira produção</th><th id="colTipoMaster" hidden>Tipo</th><th id="colCaixasMaster" hidden>Intervalo de caixas</th></tr></thead><tbody id="tabelaRegistros157"></tbody></table></div><div class="acoes-registros172"><button id="abrirHistorico157" type="button" class="secundario">Consultar contraprovas por OP</button><button id="exportarRegistros172" type="button">Exportar relatório Excel</button></div></div>
       <div id="painelImportacao" hidden>
       <h3>Importação de estruturas</h3>
       <p style="text-align:left">Selecione o Excel exportado do Protheus. Confira a prévia antes de substituir a base atual.</p>
@@ -327,7 +348,16 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <div id="avisoDosador151" class="notice" role="status" aria-live="polite">Preencha os campos para cadastrar.</div>
         <div class="resultado" style="overflow-x:auto"><table class="tabela-previa"><thead><tr><th>Dosador</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="listaDosadores151"></tbody></table></div>
       </div>
-      <div id="painelConfig173" hidden><h3>Tolerância geral</h3><label for="tol173">Tolerância relativa (%)</label><div class="linha-tolerancia175"><input id="tol173" type="number" min="0" max="100" step="0.01"><button id="salvarTol173" type="button">Salvar tolerância</button></div><h3>Destinatários da Cadeia de Ajuda</h3><form id="formDest173" class="grade-aditivo"><input id="idDest173" type="hidden"><div><label>Nome</label><input id="nomeDest173" required maxlength="100"></div><div><label>Setor</label><input id="setorDest173" required maxlength="100"></div><div><label>E-mail</label><input id="emailDest173" type="email" required maxlength="254"></div><div><label>Situação</label><select id="ativoDest173"><option value="SIM">Ativo</option><option value="NAO">Inativo</option></select></div><button type="submit">Salvar destinatário</button></form><div id="avisoConfig173" class="notice"></div><div class="dash-tabela"><table><thead><tr><th>Nome</th><th>Setor</th><th>E-mail</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="listaDest173"></tbody></table></div></div><div id="painelUsuarios160" hidden><section id="permissoes174" hidden style="margin-bottom:18px;padding:14px;border:1px solid #dce2e9;border-radius:12px"><h3>Permissões de gerenciamento de usuários</h3><p>Somente a matrícula 00001 pode autorizar outros gestores.</p><div class="grade-aditivo"><div><label for="matriculaPerm174">Matrícula do gestor</label><input id="matriculaPerm174" inputmode="numeric" maxlength="20"></div><div><label for="autorizarPerm174">Permissão</label><select id="autorizarPerm174"><option value="SIM">Autorizar</option><option value="NAO">Revogar</option></select></div></div><button type="button" id="salvarPerm174">Salvar permissão</button><div class="notice" id="avisoPerm174"></div><div id="listaPerm174"></div></section>
+      <div id="painelConfig173" hidden><h3>Tolerância geral</h3><label for="tol173">Tolerância relativa (%)</label><div class="linha-tolerancia175"><input id="tol173" type="number" min="0" max="100" step="0.01"><button id="salvarTol173" type="button">Salvar tolerância</button></div><h3>Destinatários da Cadeia de Ajuda</h3><form id="formDest173" class="grade-aditivo"><input id="idDest173" type="hidden"><div><label>Nome</label><input id="nomeDest173" required maxlength="100"></div><div><label>Setor</label><input id="setorDest173" required maxlength="100"></div><div><label>E-mail</label><input id="emailDest173" type="email" required maxlength="254"></div><div><label>Situação</label><select id="ativoDest173"><option value="SIM">Ativo</option><option value="NAO">Inativo</option></select></div><button type="submit">Salvar destinatário</button></form><div id="avisoConfig173" class="notice"></div><div class="dash-tabela"><table><thead><tr><th>Nome</th><th>Setor</th><th>E-mail</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="listaDest173"></tbody></table></div></div><section id="painelAcessosMaster" hidden>
+        <h3>Configurações gerais</h3>
+        <label><input id="auditoriaAtivaMaster" type="checkbox"> Habilitar auditoria de aplicação</label>
+        <button id="salvarAuditoriaMaster" type="button" class="secundario">Salvar configuração da auditoria</button>
+        <h3>Acessos por usuário</h3>
+        <label for="usuarioAcessosMaster">Usuário</label><select id="usuarioAcessosMaster"></select>
+        <fieldset id="camposAcessosMaster"><legend>Permissões</legend><div id="opcoesAcessosMaster"></div></fieldset>
+        <button id="salvarAcessosMaster" type="button">Salvar permissões</button>
+        <p id="avisoAcessosMaster" class="notice" role="status"></p>
+      </section><div id="painelUsuarios160" hidden>
         <h3>Usuários — Cadastro de acessos</h3>
         <p style="text-align:left">Somente Gestão. Matrículas existentes não podem ser cadastradas novamente.</p>
         <form id="formUsuarios160" class="grade-aditivo" autocomplete="off">
@@ -398,9 +428,167 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       <p id="avisoEnvio154" class="notice" role="status" aria-live="polite"></p>
     </div>
   </div>
+  <dialog id="confirmaMaster" aria-labelledby="tituloConfirmaMaster">
+    <h2 id="tituloConfirmaMaster"></h2><p id="detalhesConfirmaMaster"></p>
+    <div class="modal-botoes"><button type="button" id="aceitaMaster"></button>
+      <button type="button" id="voltaMaster" class="secundario"></button><button type="button" id="cancelaMaster" class="secundario" hidden>Cancelar</button></div>
+  </dialog>
   <div class="waves" aria-hidden="true"></div>
   <script>
     'use strict';
+    let permissoesMaster=new Set(),keyUserMaster=false,configAcessosMaster=null;
+    const temAcessoMaster=acao=>permissoesMaster.has(acao);
+    const abasMaster={
+      painel:['abaPainel157','painelGeral157'],registros:['abaRegistros157','painelGeral157'],
+      historico:['abaHistorico156','listarHistorico156'],importacao:['abaImportacao','iniciarImportacao181'],
+      injetoras:['abaInjetoras','listarInjetoras149'],aditivos:['abaAditivos','listarAditivos148'],
+      dosadores:['abaDosadores','listarCadastroDosadores'],config173:['abaConfig173','listarConfiguracoes173'],
+      usuarios:['abaUsuarios160','listarUsuarios160'],acessos:['abaAcessosMaster','']
+    };
+    function abaPermitidaMaster(aba) {
+      return aba==='acessos'?keyUserMaster:!!abasMaster[aba]&&temAcessoMaster(abasMaster[aba][1]);
+    }
+    function aplicarAcessosMaster() {
+      Object.entries(abasMaster).forEach(([aba,[id]])=>document.getElementById(id).hidden=!abaPermitidaMaster(aba));
+      document.getElementById('botaoGestao').hidden=!Object.keys(abasMaster).some(abaPermitidaMaster);
+      document.getElementById('botaoProducao').hidden=!['consultarOP146','listarRegistrosTurno178'].some(temAcessoMaster);
+      document.getElementById('formOP').hidden=!temAcessoMaster('consultarOP146');
+      document.getElementById('perfilAtual').textContent=keyUserMaster?'Perfil: Key User':document.getElementById('perfilAtual').textContent;
+      const controles={
+        formUsuarios160:'cadastrarUsuario160',formDosador151:'salvarDosador151',formAditivo:'salvarAditivo148',
+        formInjetora:'salvarInjetora149',salvarTol173:'salvarTolerancia173',formDest173:'salvarDestinatario173',
+        abrirHistorico157:'listarHistorico156',exportarPainel157:'exportarRelatorio',exportarRegistros172:'exportarRelatorio'
+      };
+      Object.entries(controles).forEach(([id,acao])=>document.getElementById(id).hidden=!temAcessoMaster(acao));
+      document.querySelectorAll('.nav-label').forEach(rotulo=>{
+        let proximo=rotulo.nextElementSibling,visivel=false;
+        while(proximo&&!proximo.classList.contains('nav-label')){
+          visivel=visivel||!proximo.hidden;proximo=proximo.nextElementSibling;
+        }
+        rotulo.hidden=!visivel;
+      });
+    }
+    async function carregarAcessosMaster() {
+      const aviso=document.getElementById('avisoAcessosMaster');
+      const select=document.getElementById('usuarioAcessosMaster');
+      aviso.textContent='Carregando configurações…';
+      try {
+        const r=await requisicao({acao:'listarAcessosGerais',token:tokenSessao});
+        if(!r.sucesso)throw Error(r.mensagem);
+        configAcessosMaster=r;
+        document.getElementById('auditoriaAtivaMaster').checked=r.auditoriaAtiva;
+        const atual=select.value;
+        const opcoes=r.usuarios.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR',{sensitivity:'base'}));
+        select.replaceChildren(new Option('Selecione um usuário',''),...opcoes.map(u=>new Option(
+          u.nome+' — '+u.matricula+(u.matricula==='00001'?' (Key User)':u.ativo?'':' (Inativo)'),u.matricula)));
+        select.value=atual;
+        exibirAcessosMaster();
+        aviso.textContent='';
+      } catch(e) {aviso.textContent=e.message;}
+    }
+    function exibirAcessosMaster() {
+      const id=document.getElementById('usuarioAcessosMaster').value;
+      const alvo=configAcessosMaster?.usuarios.find(u=>u.matricula===id);
+      const podeEditar=!!alvo&&id!=='00001';
+      document.getElementById('camposAcessosMaster').disabled=!podeEditar;
+      document.getElementById('salvarAcessosMaster').disabled=!podeEditar;
+      const area=document.getElementById('opcoesAcessosMaster');
+      area.replaceChildren();
+      if(!alvo)return;
+      for(const op of configAcessosMaster.opcoes) {
+        const label=document.createElement('label'),input=document.createElement('input');
+        input.type='checkbox';input.value=op.id;input.checked=alvo.acessos.includes(op.id);
+        label.append(input,document.createTextNode(op.nome));area.appendChild(label);
+      }
+    }
+    document.getElementById('abaAcessosMaster').addEventListener('click',()=>alternarGestao148('acessos'));
+    document.getElementById('usuarioAcessosMaster').addEventListener('change',exibirAcessosMaster);
+    async function salvarConfigMaster(botao,dados) {
+      const aviso=document.getElementById('avisoAcessosMaster');
+      botao.disabled=true;
+      try {
+        const r=await requisicao({...dados,token:tokenSessao});
+        if(!r.sucesso)throw Error(r.mensagem);
+        await carregarAcessosMaster();
+        aviso.textContent=r.mensagem;
+      } catch(e) {aviso.textContent=e.message;}
+      finally {
+        botao.disabled=botao.id==='salvarAcessosMaster'&&document.getElementById('camposAcessosMaster').disabled;
+      }
+    }
+    document.getElementById('salvarAcessosMaster').addEventListener('click',e=>salvarConfigMaster(e.currentTarget,{
+      acao:'salvarAcessosGerais',matricula:document.getElementById('usuarioAcessosMaster').value,
+      acessos:[...document.querySelectorAll('#opcoesAcessosMaster input:checked')].map(x=>x.value)
+    }));
+    document.getElementById('salvarAuditoriaMaster').addEventListener('click',e=>salvarConfigMaster(e.currentTarget,{
+      acao:'salvarAuditoriaAtiva',ativo:document.getElementById('auditoriaAtivaMaster').checked
+    }));
+    const dialogoMaster=document.getElementById('confirmaMaster');
+    function perguntarMaster(titulo,texto,sim,nao,temCancelar=false) {
+      document.getElementById('tituloConfirmaMaster').textContent=titulo;
+      document.getElementById('detalhesConfirmaMaster').textContent=texto;
+      const aceita=document.getElementById('aceitaMaster'),volta=document.getElementById('voltaMaster');
+      const cancela=document.getElementById('cancelaMaster');
+      aceita.textContent=sim;volta.textContent=nao;cancela.hidden=!temCancelar;
+      dialogoMaster.returnValue='';
+      aceita.onclick=()=>dialogoMaster.close('sim');
+      volta.onclick=()=>dialogoMaster.close('nao');
+      cancela.onclick=()=>dialogoMaster.close();
+      return new Promise(resolve=>{
+        dialogoMaster.addEventListener('close',()=>resolve(dialogoMaster.returnValue||null),{once:true});
+        dialogoMaster.showModal();
+        (temCancelar?cancela:volta).focus();
+      });
+    }
+    function formatarPctMaster(v) {
+      return Number(v).toLocaleString('pt-BR',{maximumFractionDigits:4})+'%';
+    }
+    function textoFaixaMaster(consulta,contra) {
+      const tol=consulta.tolerancia/100,ref=consulta.masterPercentual;
+      const min=ref*(1-tol),max=ref*(1+tol);
+      return 'Faixa da estrutura: '+formatarPctMaster(min)+' a '+formatarPctMaster(max)+
+        ' (±'+formatarPctMaster(consulta.tolerancia)+'). '+(contra>=min-1e-10&&contra<=max+1e-10?'Conforme.':'Não conforme.');
+    }
+    const comparadorMaster=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+    function ordenarTabelaMaster(id,numericas=[]) {
+      const corpo=document.getElementById(id),cab=corpo.closest('table').tHead.rows[0];
+      let coluna=-1,direcao=1;
+      function ordenar() {
+        if(coluna<0)return;
+        const linhas=[...corpo.rows].filter(r=>r.cells.length===cab.cells.length);
+        const ler=valor=>Number(valor.replaceAll('.','').replace(',','.').trim());
+        linhas.sort((a,b)=>{
+          const x=a.cells[coluna].textContent,y=b.cells[coluna].textContent;
+          return direcao*(numericas.includes(coluna)?ler(x)-ler(y):comparadorMaster.compare(x,y));
+        });
+        corpo.append(...linhas);
+      }
+      [...cab.cells].forEach((th,i)=>{
+        const nome=th.textContent.trim();
+        if(!nome||nome==='Ação')return;
+        const botao=document.createElement('button');
+        botao.className='ordena-master';botao.type='button';botao.textContent=nome+' ↕';
+        botao.addEventListener('click',()=>{
+          direcao=coluna===i?-direcao:1;coluna=i;
+          [...cab.cells].forEach(c=>c.removeAttribute('aria-sort'));
+          th.setAttribute('aria-sort',direcao===1?'ascending':'descending');
+          ordenar();
+        });
+        th.replaceChildren(botao);
+      });
+      const observador=new MutationObserver(()=>{
+        if(coluna<0)return;
+        observador.disconnect();
+        ordenar();
+        observador.observe(corpo,{childList:true});
+      });
+      observador.observe(corpo,{childList:true});
+    }
+    for(const id of ['listaUsuarios160','listaDest173','listaDosadores151','listaInjetoras','listaAditivos'])
+      ordenarTabelaMaster(id);
+    ordenarTabelaMaster('tabelaInjetoras157',[1,2,3,4,5]);
+    ordenarTabelaMaster('tabelaMasters157',[2,3,4,5]);
+
     // Instalação opcional: disponível em navegadores compatíveis.
     let eventoInstalacao172=null;
     const instalarApp172=document.getElementById('instalarApp172');
@@ -428,7 +616,6 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     let ocupado = false;
     const telaProducao = document.getElementById('telaProducao');
     const telaGestao = document.getElementById('telaGestao');
-    let perfilSessao = '';
     let linhasImportacao = null;
     let nomeArquivoImportacao = '';
     let consultaAtual150 = null;
@@ -445,14 +632,14 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       titulo.textContent = r.status==='CONFORME'?'✓ Aplicação conforme':'⚠ Aplicação não conforme';
       titulo.style.color = r.status==='CONFORME'?'#237d48':'#b9232e';
       document.getElementById('textoResultado151').textContent =
-        (r.status==='CONFORME'?'Registro realizado com sucesso.':'Recalibragem obrigatória. Os dados serão mantidos para a tratativa.') +
+        (r.status==='CONFORME'?'Registro realizado com sucesso.':r.status==='NC_CADEIA_AJUDA'?'Não conformidade persistente. Acione a Cadeia de Ajuda.':'Recalibragem obrigatória.') +
         ' Faixa validada: '+r.limiteMinimo+'% a '+r.limiteMaximo+'%. ID: '+r.idAplicacao;
       modal.hidden=false;document.getElementById('okResultado151').focus();
     }
     document.getElementById('okResultado151').addEventListener('click',function(){
       document.getElementById('modalResultado151').hidden=true;
       if(resultadoPendente151 && resultadoPendente151.status==='CONFORME') {
-        document.getElementById('etiquetaOP').value='';
+        ultimaLeitura173='';document.getElementById('etiquetaOP').value='';
         document.getElementById('resultadoOP').hidden=true;
         document.getElementById('avisoOP').textContent='Aguardando leitura da próxima etiqueta.';
         document.getElementById('injetoraOP').value='';
@@ -463,6 +650,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         document.getElementById('responsavelRecalibragem152').value='';
         document.getElementById('responsavelContraprova152').value='';
         document.getElementById('novaContraprova152').value='';
+      document.getElementById('novoRealMaster').value='';
         idOcorrencia152=null;estadoOcorrencia152=null;
         document.getElementById('etiquetaOP').focus();
         carregarPendentes153(true);ajustarPendentes173();
@@ -473,7 +661,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       }
       if(resultadoPendente151 && resultadoPendente151.status==='NC_CADEIA_AJUDA') {
         abrirPainelNC152('NC_CADEIA_AJUDA');
-        document.getElementById('abrirEmail152').click();
+        if(temAcessoMaster('prepararEmailCadeia154'))document.getElementById('abrirEmail152').click();
       }
       resultadoPendente151=null;
     });
@@ -481,9 +669,9 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       const painel=document.getElementById('painelNC152');
       painel.hidden=false;ajustarPendentes173();
       document.getElementById('blocoRecalibragem152').hidden=!['NC_RECALIBRAGEM','NC_RECALIBRADA'].includes(status);
-      document.getElementById('confirmarRecalibragem152').hidden=status!=='NC_RECALIBRAGEM';
-      document.getElementById('blocoContraprova152').hidden=status!=='NC_RECALIBRADA';
-      document.getElementById('blocoCadeia152').hidden=status!=='NC_CADEIA_AJUDA';
+      document.getElementById('confirmarRecalibragem152').hidden=status!=='NC_RECALIBRAGEM'||!temAcessoMaster('registrarRecalibragem152')||!temAcessoMaster('registrarSegundaContraprova152');
+      document.getElementById('blocoContraprova152').hidden=status!=='NC_RECALIBRADA'||!temAcessoMaster('registrarSegundaContraprova152');
+      document.getElementById('blocoCadeia152').hidden=status!=='NC_CADEIA_AJUDA'||!temAcessoMaster('prepararEmailCadeia154');
       const textos={
         NC_RECALIBRAGEM:'Recalibragem obrigatória antes da segunda contraprova.',
         NC_RECALIBRADA:'Recalibragem confirmada. Informe a segunda contraprova no campo acima e clique em validar.',
@@ -505,7 +693,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     let consultaHistorico180=null;
     let ultimaConsultaHistorico180=0;
     async function carregarPendentes153(forcar=false) {
-      if(!tokenSessao)return;
+      if(!tokenSessao||!temAcessoMaster('listarRegistrosTurno178'))return;
       if(consultaHistorico180)return consultaHistorico180;
       if(!forcar && Date.now()-ultimaConsultaHistorico180<3000)return;
       consultaHistorico180=executarHistorico180();
@@ -532,7 +720,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
             status==='CONFORME'?'CONFORME':status.replaceAll('_',' '),o.responsavel||'—'].forEach(v=>{
             const td=document.createElement('td');td.textContent=v;tr.appendChild(td);
           });
-          if(['NC_RECALIBRAGEM','NC_RECALIBRADA','NC_CADEIA_AJUDA'].includes(status)){
+          if(temAcessoMaster('consultarOcorrencia152')&&['NC_RECALIBRAGEM','NC_RECALIBRADA','NC_CADEIA_AJUDA'].includes(status)){
             tr.classList.add('clicavel');tr.tabIndex=0;
             const abrir=async()=>{
               if(tr.dataset.carregando==='1')return;
@@ -554,51 +742,38 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         });
       }catch(e){aviso.hidden=false;aviso.textContent=e.message||'Falha ao consultar registros.';}
     }
-    function ajustarPendentes173(){document.getElementById('secaoPendentes153').hidden=!document.getElementById('resultadoOP').hidden||!document.getElementById('painelNC152').hidden;}
+    function ajustarPendentes173(){document.getElementById('secaoPendentes153').hidden=!temAcessoMaster('listarRegistrosTurno178')||!document.getElementById('resultadoOP').hidden||!document.getElementById('painelNC152').hidden;}
     document.getElementById('atualizarPendentes153').addEventListener('click',()=>carregarPendentes153(true));
-    document.getElementById('confirmarRecalibragem152').addEventListener('click',async function() {
+    let chaveSegundaMaster=null;
+    async function gravarSegundaMaster(botao,recalibrar) {
       if(trabalhandoNC152||!idOcorrencia152)return;
       const responsavel=document.getElementById('responsavelRecalibragem152').value.trim();
+      const masterReal=document.getElementById('novoRealMaster').value.trim();
       const contraprova=document.getElementById('novaContraprova152').value.trim();
-      if(!responsavel||!contraprova){document.getElementById('statusNC152').textContent='Informe o responsável e a nova contraprova.';return;}
-      const numero=Number(contraprova.replace(',','.'));
-      if(!Number.isFinite(numero)||numero<0||numero>100){document.getElementById('statusNC152').textContent='Informe uma contraprova válida entre 0 e 100%.';return;}
-      trabalhandoNC152=true;
-      const btn=this;btn.disabled=true;
-      try{
-        const r=await requisicao({acao:'registrarRecalibragem152',token:tokenSessao,
-          idAplicacao:idOcorrencia152,responsavel,chaveRequisicao:crypto.randomUUID()});
-        if(!r.sucesso)throw new Error(r.mensagem);
-        const segunda=await requisicao({acao:'registrarSegundaContraprova152',token:tokenSessao,
-          idAplicacao:idOcorrencia152,responsavel,contraprova,chaveRequisicao:crypto.randomUUID()});
-        if(!segunda.sucesso)throw new Error(segunda.mensagem||'Falha ao validar a segunda contraprova. A recalibragem foi registrada; tente validar novamente.');
-        await consultarEstado152(idOcorrencia152);
-        carregarPendentes153(true);ajustarPendentes173();
-        avisoResultado151({status:segunda.status==='CONFORME'?'CONFORME':'NC_CADEIA_AJUDA',idAplicacao:idOcorrencia152,
-          limiteMinimo:segunda.limiteMinimo,limiteMaximo:segunda.limiteMaximo});
-      }catch(e){document.getElementById('statusNC152').textContent=e.message;
-        try{await consultarEstado152(idOcorrencia152);}catch(_){} }
-      finally{trabalhandoNC152=false;btn.disabled=false;}
-    });
-    document.getElementById('validarContraprova152').addEventListener('click',async function() {
-      if(trabalhandoNC152||!idOcorrencia152)return;
-      const responsavel=document.getElementById('responsavelRecalibragem152').value.trim();
-      const contraprova=document.getElementById('novaContraprova152').value.trim();
-      if(!responsavel||!contraprova){document.getElementById('statusNC152').textContent='Preencha responsável e nova contraprova.';return;}
-      trabalhandoNC152=true;const btn=this;btn.disabled=true;
-      try{
-        const r=await requisicao({acao:'registrarSegundaContraprova152',token:tokenSessao,
-          idAplicacao:idOcorrencia152,responsavel,contraprova,chaveRequisicao:crypto.randomUUID()});
-        if(!r.sucesso)throw new Error(r.mensagem);
-        await consultarEstado152(idOcorrencia152);
-        carregarPendentes153(true);ajustarPendentes173();
-        avisoResultado151({status:r.status==='CONFORME'?'CONFORME':'NC_CADEIA_AJUDA',
-          idAplicacao:idOcorrencia152,limiteMinimo:r.limiteMinimo,limiteMaximo:r.limiteMaximo});
-      }catch(e){document.getElementById('statusNC152').textContent=e.message;}
-      finally{trabalhandoNC152=false;btn.disabled=false;}
-    });
+      const status=document.getElementById('statusNC152');
+      const real=numero150(masterReal),valor=numero150(contraprova);
+      if(!responsavel||!(real>0&&real<=100)||!(valor>=0&&valor<=100)){
+        status.textContent='Informe o responsável, o novo real aplicado e a nova contraprova.';
+        return;
+      }
+      if(!chaveSegundaMaster||chaveSegundaMaster.id!==idOcorrencia152)
+        chaveSegundaMaster={id:idOcorrencia152,chave:crypto.randomUUID()};
+      trabalhandoNC152=true;botao.disabled=true;
+      try {
+        const r=await requisicao({acao:recalibrar?'registrarRecalibragem152':'registrarSegundaContraprova152',
+          token:tokenSessao,idAplicacao:idOcorrencia152,responsavel,masterReal,contraprova,chaveRequisicao:chaveSegundaMaster.chave});
+        if(!r.sucesso)throw Error(r.mensagem);
+        estadoOcorrencia152={idAplicacao:idOcorrencia152,status:r.status};
+        abrirPainelNC152(r.status);
+        carregarPendentes153(true);
+        avisoResultado151(r);
+      } catch(e) {status.textContent=e.message||'Tente novamente na mesma ocorrência.';}
+      finally {trabalhandoNC152=false;botao.disabled=false;}
+    }
+    document.getElementById('confirmarRecalibragem152').addEventListener('click',e=>gravarSegundaMaster(e.currentTarget,true));
+    document.getElementById('validarContraprova152').addEventListener('click',e=>gravarSegundaMaster(e.currentTarget,false));
     let idEmailPreparado154=null;
-    let linkOutlook155=null;
+    let linkOutlook155=null, emailCompletoMaster=null;
     let confirmandoEnvio154=false;
     let timerConfirmacao175=null;
     function agendarConfirmacao175(){
@@ -606,7 +781,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       document.getElementById('statusNC152').textContent='Confira e envie o e-mail no Outlook. A confirmação ficará disponível após 15 segundos.';
       timerConfirmacao175=setTimeout(()=>{
         timerConfirmacao175=null;
-        if(idEmailPreparado154)document.getElementById('confirmarRetorno155').click();
+        if(idEmailPreparado154&&temAcessoMaster('confirmarEnvioCadeia154'))document.getElementById('confirmarRetorno155').hidden=false;
       },15000);
     }
     let avisoVerdeTimer155=null;
@@ -618,13 +793,13 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     function reiniciarEmail155() {
       if(timerConfirmacao175!==null){clearTimeout(timerConfirmacao175);timerConfirmacao175=null;}
       idEmailPreparado154=null;
-      linkOutlook155=null;
+      linkOutlook155=null;emailCompletoMaster=null;
       document.getElementById('passoOutlook155').hidden=true;
       document.getElementById('confirmarRetorno155').hidden=true;
       document.getElementById('modalEnvio154').hidden=true;
     }
     function limparOcorrencia154() {
-      document.getElementById('etiquetaOP').value='';
+      ultimaLeitura173='';document.getElementById('etiquetaOP').value='';
       document.getElementById('resultadoOP').hidden=true;
       document.getElementById('avisoOP').textContent='Aguardando leitura da próxima etiqueta.';
       document.getElementById('injetoraOP').value='';
@@ -635,6 +810,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       document.getElementById('responsavelRecalibragem152').value='';
       document.getElementById('responsavelContraprova152').value='';
       document.getElementById('novaContraprova152').value='';
+      document.getElementById('novoRealMaster').value='';
       idOcorrencia152=null;
       estadoOcorrencia152=null;
       document.getElementById('etiquetaOP').focus();
@@ -650,14 +826,28 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           idAplicacao:estadoOcorrencia152.idAplicacao});
         if(!r.sucesso)throw new Error(r.mensagem||'Falha ao preparar e-mail.');
         idEmailPreparado154=r.idAplicacao;
-        linkOutlook155='mailto:'+encodeURIComponent(r.destinatarios.join(';'))+'?subject='+encodeURIComponent(r.assunto)+'&body='+encodeURIComponent(r.corpo);
-        document.getElementById('passoOutlook155').hidden=true;
+        emailCompletoMaster='Para: '+r.destinatarios.join('; ')+'\nAssunto: '+r.assunto+'\n\n'+r.corpo;
+        const endereco='mailto:'+r.destinatarios.map(encodeURIComponent).join(';')+'?subject='+encodeURIComponent(r.assunto);
+        const completo=endereco+'&body='+encodeURIComponent(r.corpo);
+        linkOutlook155=completo.length<7000?completo:endereco;
+        document.getElementById('avisoOutlook155').textContent=completo.length<7000?
+          'Confira os destinatários e o conteúdo no Outlook.':'E-mail longo. Use Copiar e-mail completo para colar o conteúdo no Outlook.';
+        document.getElementById('passoOutlook155').hidden=false;
         document.getElementById('confirmarRetorno155').hidden=true;
         document.getElementById('statusNC152').textContent='E-mail preparado. Clique em Abrir Outlook.';
         window.location.href=linkOutlook155;
         agendarConfirmacao175();
       }catch(e){document.getElementById('statusNC152').textContent=e.message;}
       finally{btn.disabled=false;}
+    });
+    document.getElementById('copiarEmailMaster').addEventListener('click',async()=>{
+      if(!emailCompletoMaster)return;
+      try {
+        await navigator.clipboard.writeText(emailCompletoMaster);
+        document.getElementById('avisoOutlook155').textContent='E-mail completo copiado.';
+      } catch(_) {
+        document.getElementById('avisoOutlook155').textContent='O navegador bloqueou a cópia. Confira as permissões de área de transferência.';
+      }
     });
     document.getElementById('abrirOutlook155').addEventListener('click',function(){
       if(!linkOutlook155||!idEmailPreparado154)return;
@@ -667,10 +857,10 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       agendarConfirmacao175();
       document.getElementById('confirmarRetorno155').hidden=true;
       document.getElementById('avisoOutlook155').textContent=
-        'Confira e envie no Outlook. Depois volte aqui e clique em Já abri o Outlook — continuar.';
+        'Confira e envie no Outlook. Se o corpo estiver vazio, use Copiar e-mail completo. Depois volte para confirmar.';
     });
     document.getElementById('confirmarRetorno155').addEventListener('click',function(){
-      if(!idEmailPreparado154)return;
+      if(!idEmailPreparado154||!temAcessoMaster('confirmarEnvioCadeia154'))return;
       document.getElementById('textoEnvio154').textContent=
         'Você enviou o e-mail pelo Outlook? Confirme SIM somente se o envio foi realizado.';
       document.getElementById('avisoEnvio154').textContent='';
@@ -730,7 +920,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     async function carregarDosadores151(){
       const aviso=document.getElementById('avisoDosador151');aviso.textContent='Consultando dosadores...';
       try {
-        const r=await requisicao({acao:'listarDosadores151',token:tokenSessao});
+        const r=await requisicao({acao:'listarCadastroDosadores',token:tokenSessao});
         if(!r.sucesso){aviso.textContent=r.mensagem||'Consulta não realizada.';return;}
         const tbody=document.getElementById('listaDosadores151');tbody.replaceChildren();
         for(const d of r.dosadores){
@@ -739,6 +929,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           const td=document.createElement('td'),btn=document.createElement('button');
           btn.type='button';btn.textContent='Editar';btn.className='secundario';btn.style.cssText='width:auto;margin:0;padding:8px 12px';
           btn.addEventListener('click',()=>{document.getElementById('idDosador151').value=d.id;document.getElementById('nomeDosador151').value=d.nome;document.getElementById('ativoDosador151').value=d.ativo?'SIM':'NAO';aviso.textContent='Editando '+d.nome+'.';});
+          btn.hidden=!temAcessoMaster('salvarDosador151');
           td.appendChild(btn);tr.appendChild(td);tbody.appendChild(tr);
         }
         aviso.textContent=r.dosadores.length+' dosador(es) cadastrado(s).';
@@ -761,7 +952,10 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     function resetAplicacao150() {
       consultaAtual150 = null;
       chaveAtual150 = null;
+      tentativaMaster=null;
       document.getElementById('formAplicacao150').reset();
+      document.getElementById('caixasOP').value='';
+      document.getElementById('frascosOP').value='';
       document.getElementById('salvarAplicacao150').disabled = false;
       document.getElementById('avisoAplicacao150').textContent = 'Nenhuma aplicação registrada nesta consulta.';
       document.getElementById('previa150').textContent = 'Informe o percentual real e a contraprova. A validação definitiva será feita no servidor.';
@@ -770,17 +964,11 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       const t = String(valor).trim().replace(',', '.');
       return /^\\d+(?:\\.\\d{1,4})?$/.test(t) ? Number(t) : NaN;
     }
+    let tentativaMaster=null;
     function atualizarPrevia150() {
-      const real = numero150(document.getElementById('real150').value);
-      const contra = numero150(document.getElementById('contra150').value);
-      const campo = document.getElementById('previa150');
-      if (!Number.isFinite(real) || real <= 0 || !Number.isFinite(contra)) {
-        campo.textContent = 'Preencha os percentuais para conferir a tolerância. A validação definitiva será feita no servidor.';
-        return;
-      }
-      const minimo = real * .95, maximo = real * 1.05;
-      const formato = n => n.toLocaleString('pt-BR',{maximumFractionDigits:4});
-      campo.textContent = 'Prévia (tolerância padrão de ±5%): de '+formato(minimo)+'% a '+formato(maximo)+'%. Contraprova '+(contra>=minimo-1e-10 && contra<=maximo+1e-10?'dentro':'fora')+' da faixa. O servidor aplica a configuração vigente.';
+      const campo=document.getElementById('previa150'),contra=numero150(document.getElementById('contra150').value);
+      campo.textContent=consultaAtual150&&Number.isFinite(consultaAtual150.tolerancia)&&contra>=0&&contra<=100?
+        textoFaixaMaster(consultaAtual150,contra):'Informe a contraprova para conferir a faixa da estrutura.';
     }
     ['real150','contra150'].forEach(id=>document.getElementById(id).addEventListener('input',atualizarPrevia150));
     document.getElementById('formAplicacao150').addEventListener('submit',async function(e) {
@@ -792,41 +980,48 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         aviso.textContent = 'Consulte uma OP com estrutura válida antes de registrar.';
         return;
       }
-      const injetoraId = document.getElementById('injetoraOP').value;
-      const caixas = document.getElementById('caixasOP').value;
-      const frascos = document.getElementById('frascosOP').value;
-      const dosadorId = document.getElementById('dosador150').value.trim();
-      const responsavel = document.getElementById('responsavel150').value.trim();
-      const masterReal = document.getElementById('real150').value.trim();
-      const contraprova = document.getElementById('contra150').value.trim();
-      if (!injetoraId || !caixas || !frascos || !dosadorId || !responsavel || !masterReal || !contraprova) {
-        aviso.textContent = 'Preencha todos os campos, inclusive injetora, caixas e frascos por caixa.';
+      const consulta=consultaAtual150,aud=consulta.auditoria;
+      const injetora=document.getElementById('injetoraOP'),dosador=document.getElementById('dosador150');
+      const caixa=Number(document.getElementById('caixasOP').value);
+      const frascos=aud?aud.frascos:Number(document.getElementById('frascosOP').value);
+      const responsavel=document.getElementById('responsavel150').value.trim();
+      const masterReal=numero150(document.getElementById('real150').value);
+      const contraprova=numero150(document.getElementById('contra150').value);
+      if(!tentativaMaster&&(!injetora.value||!dosador.value||!responsavel||!(masterReal>0&&masterReal<=100)||
+         !(contraprova>=0&&contraprova<=100)||!Number.isSafeInteger(caixa)||caixa<(aud?aud.caixaMinima:1)||
+         caixa>(aud?aud.caixas:1000000)||!Number.isSafeInteger(frascos)||frascos<1||frascos>1000000)){
+        aviso.textContent='Preencha os campos com valores válidos.';
         return;
       }
-      gravando150 = true; botao.disabled = true;
-      aviso.textContent = 'Registrando aplicação e contraprova...';
+      gravando150=true;botao.disabled=true;
       try {
-        const r = await requisicao({acao:'registrarAplicacao150',token:tokenSessao,
-          etiqueta:document.getElementById('etiquetaOP').value.trim().replace(/}/g,'|'),
-          injetoraId,caixas,frascos,dosadorId,responsavel,masterReal,contraprova,
-          chaveRequisicao:chaveAtual150});
-        aviso.textContent = r.mensagem || (r.sucesso?'Registro concluído.':'Registro não realizado.');
-        aviso.className = r.sucesso && r.status==='CONFORME' ? 'notice ok' :
-          r.sucesso ? 'notice error' : 'notice error';
-        if (r.sucesso) {
-          consultaAtual150 = null;
-          chaveAtual150 = null;
-          botao.disabled = true;
-          document.getElementById('previa150').textContent = 'Registro concluído.';
-          ultimaConsultaHistorico180=0;
-          avisoResultado151(r);
-        } else {
-          botao.disabled = false;
+        if(!tentativaMaster) {
+          const resumo=[consulta.produto+' — '+consulta.descricao,'OP '+consulta.op,
+            'Injetora: '+injetora.selectedOptions[0].textContent,'Dosador: '+dosador.selectedOptions[0].textContent,
+            'Responsável: '+responsavel,aud?'Intervalo estimado: caixa '+caixa+' a '+aud.caixas:'Caixas: '+caixa,
+            'Frascos por caixa: '+frascos,'Master da estrutura: '+formatarPctMaster(consulta.masterPercentual),
+            'Real aplicado: '+formatarPctMaster(masterReal),'Contraprova: '+formatarPctMaster(contraprova),
+            textoFaixaMaster(consulta,contraprova)];
+          if(await perguntarMaster(aud?'Confirmar auditoria':'Confirmar aplicação',resumo.join('\n'),'Confirmar registro','Voltar e revisar')!=='sim')return;
+          tentativaMaster={acao:'registrarAplicacao150',token:tokenSessao,etiqueta:consulta.etiqueta,
+            injetoraId:injetora.value,caixas:caixa,frascos,dosadorId:dosador.value,responsavel,masterReal,contraprova,
+            caixaAtual:caixa,idBase:aud?.idBase,caixaMinimaConfirmada:aud?.caixaMinima,primeiraProducao:consulta.primeiraProducao,
+            masterConfirmado:consulta.masterPercentual,toleranciaConfirmada:consulta.tolerancia,
+            assinaturaEstrutura:consulta.assinaturaEstrutura,chaveRequisicao:chaveAtual150};
         }
+        aviso.textContent='Registrando avaliação…';
+        const r=await requisicao(tentativaMaster);
+        aviso.textContent=r.mensagem;
+        aviso.className=r.sucesso&&r.status==='CONFORME'?'notice ok':'notice error';
+        if(r.sucesso){
+          consultaAtual150=null;chaveAtual150=null;tentativaMaster=null;
+          document.getElementById('previa150').textContent='Registro concluído.';
+          ultimaConsultaHistorico180=0;dadosPainel157=null;
+          avisoResultado151(r);
+        } else if(!r.repetir)tentativaMaster=null;
       } catch(_) {
-        aviso.textContent = 'Resposta não confirmada. Confira as abas APLICACOES e CONTRAPROVAS antes de reenviar.';
-        botao.disabled = true; // Evita duplicação em falha de rede.
-      } finally { gravando150 = false; }
+        aviso.textContent='Resposta não confirmada. Clique novamente para verificar o mesmo registro.';
+      } finally {gravando150=false;botao.disabled=!consultaAtual150;}
     });
 
     function mensagem(texto, erro) {
@@ -854,10 +1049,20 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       form.reset();
       matricula.value = '';
       senha.value = '';
+      senhaVisivelMaster(false);
+      limparLeitorMaster();
+      permissoesMaster=new Set();
+      keyUserMaster=false;
+      dadosPainel157=null;
+      reiniciarEmail155();
+      document.getElementById('resultadoOP').hidden=true;
+      document.getElementById('painelNC152').hidden=true;
+      if(dialogoMaster.open)dialogoMaster.close();
+      ultimaLeitura173='';document.getElementById('etiquetaOP').value='';
+      resetAplicacao150();
       telaInicial.hidden = true;
       telaProducao.hidden = true;
       telaGestao.hidden = true;
-      perfilSessao = '';
       linhasImportacao = null;
       document.body.classList.remove('gestao');
       telaLogin.hidden = false;
@@ -867,8 +1072,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     function mostrarInicial(dados) {
       document.getElementById('bemVindo').textContent = 'Bem-vindo(a), ' + String(dados.nome || 'colaborador(a)');
       document.getElementById('perfilAtual').textContent = 'Perfil: ' + (dados.perfil === 'GESTAO' ? 'Gestão' : 'Produção');
-      perfilSessao = dados.perfil;
-      document.getElementById('botaoGestao').hidden = dados.perfil !== 'GESTAO';
+      aplicarAcessosMaster();
       telaLogin.hidden = true;
       telaInicial.hidden = false;
       telaProducao.hidden = true;
@@ -877,6 +1081,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       document.body.classList.add('inicio');
       atualizarRelogio();
       atualizarStatusConexao();
+      senhaVisivelMaster(false);
       senha.value = '';
     }
     document.getElementById('cancelarTroca162').addEventListener('click',()=>{
@@ -902,79 +1107,53 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       }catch(err){mensagem(err.message||'Erro ao alterar senha.',true);}
       finally{botao.disabled=false;}
     });
-    // Etapa 1.94 — login manual independente do leitor QR.
-    // Reconhece leitura por velocidade, sem interceptar Enter da digitação manual.
-    let qrLogin192=false;
-    let timerQr192=null;
-    let inicioLeitura194=0;
-    let ultimoInput194=0;
-    let velocidadeLeitor194=false;
-    let timerQrContinuo193=null;
-    let inicioSenhaQr196=0;
-    let ultimoInputSenhaQr196=0;
-    let velocidadeSenhaQr196=false;
-    function enviarLoginQr192(){
-      clearTimeout(timerQr192);
-      if(!qrLogin192 || ocupado || telaLogin.hidden || form.hidden)return;
-      if(!/^\d{1,20}$/.test(matricula.value.trim()) || !senha.value)return;
-      qrLogin192=false;
-      form.requestSubmit();
+    const qrMaster=document.getElementById('qrMaster');
+    const campoLeitorMaster=document.getElementById('campoLeitorMaster');
+    const modoLeitorMaster=document.getElementById('modoLeitorMaster');
+    let timerLeitorMaster;
+    function limparLeitorMaster() {
+      clearTimeout(timerLeitorMaster);
+      qrMaster.value='';
+      campoLeitorMaster.hidden=true;
+      modoLeitorMaster.setAttribute('aria-expanded','false');
+      modoLeitorMaster.textContent='Entrar com QR Code';
     }
-    function agendarLoginQr192(){
-      clearTimeout(timerQr192);
-      // Somente uma leitura de senha em velocidade de scanner autoriza o envio automático.
-      if(!qrLogin192 || !velocidadeSenhaQr196)return;
-      timerQr192=setTimeout(enviarLoginQr192,650);
+    function enviarLeituraMaster() {
+      clearTimeout(timerLeitorMaster);
+      if(ocupado||campoLeitorMaster.hidden)return;
+      const bruto=qrMaster.value.replace(/\r\n?/g,'\n').replace(/\n$/,'');
+      const partes=/^(\d{1,20})[\n\t]([^\n\t]+)$/.exec(bruto) || /^(\d{5})([^\n\t]+)$/.exec(bruto);
+      if(!partes || partes[2].length>256)return;
+      matricula.value=partes[1];senha.value=partes[2];
+      limparLeitorMaster();form.requestSubmit();
     }
-    matricula.addEventListener('input',function(){
-      clearTimeout(timerQrContinuo193);
-      if(telaLogin.hidden || form.hidden || ocupado)return;
-      const agora=performance.now();
-      const bruto=matricula.value;
-      if(bruto.length<=1 || agora-ultimoInput194>250){inicioLeitura194=agora;velocidadeLeitor194=false;}
-      ultimoInput194=agora;
-      if(bruto.length>=5 && agora-inicioLeitura194<450)velocidadeLeitor194=true;
-      if(velocidadeLeitor194 && /^\d{5}.+/.test(bruto) && bruto.length>5){
-        timerQrContinuo193=setTimeout(function(){
-          if(telaLogin.hidden || form.hidden || ocupado)return;
-          const achou=/^(\d{5})([^\r\n]+)$/.exec(matricula.value);
-          if(!achou || !/[^0-9]/.test(achou[2]))return;
-          matricula.value=achou[1];senha.value=achou[2];
-          qrLogin192=true;enviarLoginQr192();
-        },300);
-      }
+    modoLeitorMaster.addEventListener('click',()=>{
+      if(!campoLeitorMaster.hidden){limparLeitorMaster();matricula.focus();return;}
+      campoLeitorMaster.hidden=false;
+      modoLeitorMaster.setAttribute('aria-expanded','true');
+      modoLeitorMaster.textContent='Voltar ao login manual';
+      qrMaster.focus();
     });
-    matricula.addEventListener('keydown',function(e){
-      if((e.key==='Enter'||e.key==='Tab') && velocidadeLeitor194 && /^\d{5}$/.test(matricula.value.trim())){
-        e.preventDefault();qrLogin192=true;senha.focus();
-      }
+    qrMaster.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'&&e.key!=='Tab')return;
+      if(e.key==='Tab'&&e.shiftKey)return;
+      e.preventDefault();
+      const valor=qrMaster.value;
+      if(/^\d{1,20}$/.test(valor))qrMaster.value=valor+'\n';
+      else enviarLeituraMaster();
     });
-    senha.addEventListener('input',function(){
-      clearTimeout(timerQr192);
-      const agora=performance.now();
-      if(agora-ultimoInputSenhaQr196>250 || senha.value.length<=1){
-        inicioSenhaQr196=agora;
-        velocidadeSenhaQr196=false;
-      }
-      ultimoInputSenhaQr196=agora;
-      if(qrLogin192 && senha.value.length>=5 && agora-inicioSenhaQr196<450){
-        velocidadeSenhaQr196=true;
-      }
-      if(qrLogin192)agendarLoginQr192();
+    qrMaster.addEventListener('input',()=>{
+      clearTimeout(timerLeitorMaster);
+      if(/[\n\t]/.test(qrMaster.value)||(/^\d{5}.+/.test(qrMaster.value)&&!/^[0-9]+$/.test(qrMaster.value)))
+        timerLeitorMaster=setTimeout(enviarLeituraMaster,900);
     });
-    senha.addEventListener('keydown',function(e){
-      if(e.key==='Enter' && qrLogin192 && velocidadeSenhaQr196){
-        e.preventDefault();enviarLoginQr192();
-      }
-    });
-    matricula.addEventListener('paste',function(e){
-      const bruto=e.clipboardData?.getData('text')||'';
-      const partes=bruto.split(/\r\n|\n|\r/).map(v=>v.trim()).filter(Boolean);
-      if(partes.length===2 && /^\d{1,20}$/.test(partes[0]) && partes[1]){
-        e.preventDefault();matricula.value=partes[0];senha.value=partes[1];
-        qrLogin192=true;enviarLoginQr192();
-      }
-    });
+    function senhaVisivelMaster(visivel) {
+      senha.type=visivel?'text':'password';
+      document.getElementById('verSenhaMaster').setAttribute('aria-pressed',String(visivel));
+      document.getElementById('verSenhaMaster').setAttribute('aria-label',visivel?'Ocultar senha':'Mostrar senha');
+      document.getElementById('ocultaSenhaMaster').style.display=visivel?'':'none';
+    }
+    document.getElementById('verSenhaMaster').addEventListener('click',()=>senhaVisivelMaster(senha.type==='password'));
     form.addEventListener('submit', async function(event) {
       event.preventDefault();
       if (ocupado) return;
@@ -1008,6 +1187,10 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           senha.value = '';
           return;
         }
+        const acessos=await requisicao({acao:'acessosAtuais',token:dados.token});
+        if(!acessos.sucesso)throw Error(acessos.mensagem);
+        permissoesMaster=new Set(acessos.acessos);
+        keyUserMaster=acessos.keyUser===true;
         tokenSessao = dados.token;
         expiraEm = Number(dados.expiraEm) || 0;
         mostrarInicial(confirmacao);
@@ -1028,12 +1211,14 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       document.getElementById('etiquetaOP').focus();
     });
     document.getElementById('botaoGestao').addEventListener('click', function() {
-      if (!tokenSessao || perfilSessao !== 'GESTAO') return;
+      if (!tokenSessao) return;
+      const primeira=Object.keys(abasMaster).find(chave=>abaPermitidaMaster(chave));
+      if(!primeira)return;
       telaInicial.hidden = true;
       telaGestao.hidden = false;
       document.body.classList.add('gestao');
-      alternarGestao148('painel');
-      inicializarPainel157();
+      alternarGestao148(primeira);
+      if(primeira==='painel')inicializarPainel157();
     });
     document.getElementById('voltarGestao').addEventListener('click', function() {
       telaGestao.hidden = true;
@@ -1118,7 +1303,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     function preencherTabela157(id,linhas){const corpo=document.getElementById(id);corpo.replaceChildren();if(!linhas.length){const tr=document.createElement('tr');const td=td157(tr,'Nenhum registro encontrado.');td.colSpan=9;corpo.appendChild(tr);}else linhas.forEach(tr=>corpo.appendChild(tr));}
     function linha157(valores){const tr=document.createElement('tr');valores.forEach(v=>td157(tr,v));return tr;}
     async function consultarPainel157(){
-      if(consultaPainelEmAndamento163)return;
+      if(consultaPainelEmAndamento163||!temAcessoMaster('painelGeral157'))return;
       consultaPainelEmAndamento163=true;
       const aviso=document.getElementById('avisoPainel157'),consultar=document.getElementById('consultarPainel157');
       consultar.disabled=true;aviso.textContent='Consultando dados e calculando indicadores...';aviso.className='notice';
@@ -1126,34 +1311,45 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         const inicio=document.getElementById('dataInicio157').value,fim=document.getElementById('dataFim157').value;
         if(!inicio||!fim||inicio>fim)throw new Error('Selecione um período válido.');
         const r=await requisicao({acao:'painelGeral157',token:tokenSessao,inicio,fim,
-          injetora:document.getElementById('injetoraFiltro157').value,status:document.getElementById('statusFiltro157').value});
+          injetora:document.getElementById('injetoraFiltro157').value,status:document.getElementById('statusFiltro157').value,
+          master:document.getElementById('masterFiltro').value.trim(),tipo:document.getElementById('tipoFiltroMaster').value});
         if(!r.sucesso)throw new Error(r.mensagem||'Falha ao consultar o painel.');
         dadosPainel157=r;ultimaConsultaPainel163=Date.now();renderizarPainel157();
-        aviso.textContent=`${r.resumo.aplicacoes} aplicação(ões) no período.`+(r.resumo.semCalculo?` ${r.resumo.semCalculo} sem cálculo por dados inválidos.`:'')+(r.baseParcial?' Atenção: base parcial devido ao limite de leitura.':'');
+        aviso.textContent=(r.temAuditorias?r.resumo.total+' registros no período.':r.resumo.aplicacoes+' aplicação(ões) no período.')+(r.resumo.semCalculo?` ${r.resumo.semCalculo} sem cálculo por dados inválidos.`:'')+(r.baseParcial?' Atenção: base parcial devido ao limite de leitura.':'');
       }catch(e){aviso.textContent=e.message||'Erro ao consultar.';aviso.className='notice error';}
       finally{consultar.disabled=false;consultaPainelEmAndamento163=false;}
     }
     function renderizarPainel157(){
       const r=dadosPainel157,z=r.resumo,cards=document.getElementById('cardsPainel157');cards.replaceChildren();
       const itens=[['Produção considerada',numero157(z.producaoKg)+' kg',''],['Master economizado',numero157(z.masterEconomiaKg)+' kg','verde'],['Master adicional',numero157(z.masterAdicionalKg)+' kg','vermelho'],['Resina economizada',numero157(z.resinaEconomiaKg)+' kg','verde'],['Resina adicional',numero157(z.resinaAdicionalKg)+' kg','vermelho'],['Saldo de Master',numero157(z.saldoMasterKg)+' kg',z.saldoMasterKg>=0?'verde':'vermelho'],['Conformidade',numero157(z.conformidadePercentual)+'%',''],['Aplicações',String(z.aplicacoes),'']];
+      document.getElementById('grupoTipoMaster').hidden=!r.temAuditorias;
+      document.getElementById('notaConsumoMaster').textContent=r.temAuditorias?
+        'Consumo estimado por intervalo de caixas, atribuído à data e à injetora de cada avaliação.':
+        'Consumo estimado pela última contraprova de cada registro.';
+      if(r.temAuditorias)itens.push(['Auditorias',String(z.auditorias),''],['Total de registros',String(z.total),''],
+        ['Conformidade das aplicações',numero157(z.conformidadeAplicacoes)+'%',''],
+        ['Conformidade das auditorias',numero157(z.conformidadeAuditorias)+'%','']);
+      const opcoes=document.getElementById('mastersFiltro');
+      opcoes.replaceChildren(...r.mastersDisponiveis.map(x=>{const o=document.createElement('option');o.value=x.codigo;o.label=x.descricao;return o;}));
       itens.forEach(([titulo,valor,classe])=>{const box=document.createElement('div');box.className='dash-card '+classe;const l=document.createElement('small');l.textContent=titulo;const v=document.createElement('strong');v.textContent=valor;box.append(l,v);cards.appendChild(box);});
       preencherTabela157('tabelaInjetoras157',r.injetoras.map(x=>linha157([x.codigo,numero157(x.producaoKg),numero157(x.economiaKg),numero157(x.adicionalKg),numero157(x.saldoKg),x.ops])));
-      preencherTabela157('tabelaMasters157',r.masters.map(x=>{const tr=linha157([x.codigo,x.descricao,numero157(x.economiaKg),numero157(x.adicionalKg),numero157(x.saldoKg),x.ops]);tr.className='clicavel';tr.tabIndex=0;tr.addEventListener('click',()=>detalharMaster157(x));tr.addEventListener('keydown',e=>{if(e.key==='Enter')detalharMaster157(x);});return tr;}));
+      preencherTabela157('tabelaMasters157',r.masters.map(x=>{const tr=linha157([x.codigo,x.descricao,numero157(x.economiaKg),numero157(x.adicionalKg),numero157(x.saldoKg),x.ops]);if(temAcessoMaster('detalharMaster158')){tr.className='clicavel';tr.tabIndex=0;tr.addEventListener('click',()=>detalharMaster157(x));tr.addEventListener('keydown',e=>{if(e.key==='Enter')detalharMaster157(x);});}return tr;}));
       preencherTabela157('tabelaRecentes157',r.registrosRecentes.map(x=>linha157([x.dataHora,x.op,x.produto,x.injetora,Number.isFinite(x.masterEstrutura)?numero157(x.masterEstrutura)+'%':'—',x.ultimaContraprova==null?'—':numero157(x.ultimaContraprova)+'%',x.masterCodigos||'N/A',x.aditivoCodigos||'N/A',x.status,x.responsavel||'—'])));
       document.getElementById('detalheMaster157').hidden=true;
-      const sel=document.getElementById('injetoraFiltro157'),atual=sel.value,nomes=[...new Set(r.injetoras.map(x=>x.codigo))];
+      const sel=document.getElementById('injetoraFiltro157'),atual=sel.value,nomes=r.injetorasDisponiveis;
       // Não apagar opções de outros filtros após uma consulta filtrada.
       nomes.forEach(nome=>{if(![...sel.options].some(o=>o.value===nome)){const opt=document.createElement('option');opt.value=nome;opt.textContent=nome;sel.appendChild(opt);}});
       sel.value=atual;
     }
     async function detalharMaster157(master){
+      if(!temAcessoMaster('detalharMaster158'))return;
       const box=document.getElementById('detalheMaster157');box.replaceChildren();box.hidden=false;
       const titulo=document.createElement('h4');titulo.textContent=`Master ${master.codigo} — ${master.descricao}`;box.appendChild(titulo);
       const aviso=document.createElement('p');aviso.textContent='Carregando OPs e contraprovas...';box.appendChild(aviso);
       try{
         const r=await requisicao({acao:'detalharMaster158',token:tokenSessao,codigo:master.codigo,
-          inicio:document.getElementById('dataInicio157').value,fim:document.getElementById('dataFim157').value,
-          injetora:document.getElementById('injetoraFiltro157').value,status:document.getElementById('statusFiltro157').value});
+          inicio:dadosPainel157.periodo.inicio,fim:dadosPainel157.periodo.fim,
+          injetora:dadosPainel157.filtros.injetora,status:dadosPainel157.filtros.status,tipo:dadosPainel157.filtros.tipo});
         if(!r.sucesso)throw new Error(r.mensagem||'Falha ao consultar o Master.');
         aviso.textContent=`${r.total} aplicação(ões) encontrada(s).`+(r.limitado?' Exibindo as 500 mais recentes.':'')+(r.baseParcial?' Atenção: base parcial.':'');
         if(!r.registros.length)return;
@@ -1183,10 +1379,25 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     }
     function renderizarRegistros157(){const r=dadosPainel157;if(!r){document.getElementById('avisoRegistros157').textContent='Abra o Painel Geral para carregar os dados.';return;}
       document.getElementById('avisoRegistros157').textContent=`Exibindo ${r.registros.length} registros`+(r.limiteRegistros?' (limite de 1.000; refine o período).':'.');
-      preencherTabela157('tabelaRegistros157',r.registros.map(x=>linha157([x.dataHora,x.op,x.produto,x.injetora,x.producaoKg==null?'—':numero157(x.producaoKg),x.economiaKg==null?'—':numero157(x.economiaKg),x.adicionalKg==null?'—':numero157(x.adicionalKg),x.status])));
+      document.getElementById('colTipoMaster').hidden=!r.temAuditorias;
+      document.getElementById('colCaixasMaster').hidden=!r.temAuditorias;
+      preencherTabela157('tabelaRegistros157',r.registros.map(x=>linha157([x.dataHora,x.op,x.produto,x.injetora,
+        x.producaoKg==null?'—':numero157(x.producaoKg),x.economiaKg==null?'—':numero157(x.economiaKg),
+        x.adicionalKg==null?'—':numero157(x.adicionalKg),x.status,x.primeiraProducao,...valoresAuditoriaMaster(r,x)])));
     }
     // Etapa 1.59 — Relatório Excel com filtros, unidades, formatos e aviso de limites.
-    function exportarExcel157(){
+    const tipoRegistroMaster=x=>x.tipo==='AUDITORIA'?'Auditoria':'Aplicação inicial';
+    const caixasRegistroMaster=x=>x.caixaInicio===null?'Sem caixas neste intervalo':x.caixaInicio+' a '+x.caixaFim;
+    const colunasAuditoriaMaster=r=>r.temAuditorias?['Tipo','Intervalo de caixas']:[];
+    const valoresAuditoriaMaster=(r,x)=>r.temAuditorias?[tipoRegistroMaster(x),caixasRegistroMaster(x)]:[];
+    async function confirmarExportacaoMaster(aviso){
+      try {
+        const r=await requisicao({acao:'exportarRelatorio',token:tokenSessao});
+        if(!r.sucesso)throw Error(r.mensagem);
+        return true;
+      } catch(e){aviso.textContent=e.message;return false;}
+    }
+    async function exportarExcel157(){
       const aviso=document.getElementById('avisoPainel157');
       if(!dadosPainel157){aviso.textContent='Consulte os dados antes de exportar.';return;}
       if(typeof XLSX==='undefined'){aviso.textContent='Biblioteca Excel indisponível. Verifique sua conexão.';return;}
@@ -1197,6 +1408,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         aviso.textContent='Exportação bloqueada: há registros fora do limite de consulta. Reduza o período ou os filtros para gerar um relatório completo.';
         return;
       }
+      if(!await confirmarExportacaoMaster(aviso))return;
       const wb=XLSX.utils.book_new();
       const adicionar=(nome,cab,linhas,larguras,percentuais=[])=>{
         const ws=XLSX.utils.aoa_to_sheet([cab,...linhas]);
@@ -1210,13 +1422,14 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         }
         XLSX.utils.book_append_sheet(wb,ws,nome);
       };
-      const fInjetora=document.getElementById('injetoraFiltro157');
-      const fStatus=document.getElementById('statusFiltro157');
+      const f=r.filtros;
       const filtros=[
         ['Data inicial',r.periodo.inicio],['Data final',r.periodo.fim],
-        ['Injetora',fInjetora.value||'Todas'],
-        ['Status',fStatus.value==='CONFORME'?'Conforme':fStatus.value==='NAO_CONFORME'?'Não conforme':'Todos'],
-        ['Critério de consumo','Última contraprova aplicada à produção total registrada'],
+        ['Injetora',f.injetora||'Todas'],
+        ['Status',f.status==='CONFORME'?'Conforme':f.status==='NAO_CONFORME'?'Não conforme':'Todos'],
+        ['Código de Master',f.master||'Todos'],
+        ...(r.temAuditorias?[['Tipo de registro',f.tipo||'Todos']]:[]),
+        ['Critério de consumo','Última contraprova de cada intervalo de caixas'],
         ['Natureza dos valores','Estimativas em kg; não representam consumo físico medido'],
         ['Total de aplicações',r.resumo.aplicacoes],
         ['Aplicações conformes',r.resumo.conformes],
@@ -1232,15 +1445,20 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         ['Resina consumida a mais',z.resinaAdicionalKg,'kg'],
         ['Saldo líquido de Master',z.saldoMasterKg,'kg'],
         ['Conformidade',z.conformidadePercentual,'%'],
-        ['Aplicações',z.aplicacoes,'registros']
+        ['Aplicações',z.aplicacoes,'registros'],
+        ...(r.temAuditorias?[
+          ['Auditorias',z.auditorias,'registros'],['Total de registros',z.total,'registros'],
+          ['Conformidade das aplicações',z.conformidadeAplicacoes,'%'],
+          ['Conformidade das auditorias',z.conformidadeAuditorias,'%']]:[])
       ],[36,20,15],[1]);
       adicionar('Injetoras',['Injetora','Produção (kg)','Master economizado (kg)','Master adicional (kg)','Saldo (kg)','OPs'],
         r.injetoras.map(x=>[String(x.codigo),x.producaoKg,x.economiaKg,x.adicionalKg,x.saldoKg,x.ops]),[16,20,27,25,18,12]);
       adicionar('Masters',['Código Master','Descrição','Produção ponderada (kg)','Master economizado (kg)','Master adicional (kg)','Saldo (kg)','OPs'],
         r.masters.map(x=>[String(x.codigo),x.descricao,x.producaoKg,x.economiaKg,x.adicionalKg,x.saldoKg,x.ops]),[19,58,27,27,25,18,12]);
-      adicionar('Aplicações',['Data e hora','OP','Produto','Injetora','Status','Estrutura (%)','Última contraprova (%)','Produção (kg)','Master economizado (kg)','Master adicional (kg)'],
-        r.registros.map(x=>[x.dataHora,String(x.op),String(x.produto),String(x.injetora),x.status,x.masterEstrutura,x.ultimaContraprova,x.producaoKg,x.economiaKg,x.adicionalKg]),
-        [23,25,25,16,20,20,27,20,28,25],[5,6]);
+      adicionar('Aplicações',['Data e hora','OP','Produto','Injetora','Status','Estrutura (%)','Última contraprova (%)','Produção (kg)','Master economizado (kg)','Real aplicado (%)','Master adicional (kg)','Primeira produção',...colunasAuditoriaMaster(r)],
+        r.registros.map(x=>[x.dataHora,String(x.op),String(x.produto),String(x.injetora),x.status,x.masterEstrutura,
+          x.ultimaContraprova,x.producaoKg,x.economiaKg,x.realAplicado,x.adicionalKg,x.primeiraProducao,...valoresAuditoriaMaster(r,x)]),
+        [23,25,25,16,20,20,27,20,28,22,25,23,...(r.temAuditorias?[21,21]:[])],[5,6,9]);
       try{
         XLSX.writeFile(wb,`SPILTAG_Relatorio_${r.periodo.inicio}_a_${r.periodo.fim}.xlsx`);
         aviso.className='notice';aviso.textContent='Relatório Excel gerado com os filtros e registros consultados.';
@@ -1249,18 +1467,21 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     document.getElementById('consultarPainel157').addEventListener('click',consultarPainel157);
     document.getElementById('atualizarPainel157').addEventListener('click',consultarPainel157);
     document.getElementById('exportarPainel157').addEventListener('click',exportarExcel157);
-    document.getElementById('exportarRegistros172').addEventListener('click',function(){
+    document.getElementById('exportarRegistros172').addEventListener('click',async function(){
       const aviso=document.getElementById('avisoRegistros157');
       const r=dadosPainel157;
       if(!r){aviso.className='notice error';aviso.textContent='Consulte o Painel Geral antes de exportar.';return;}
       if(!r.registros || !r.registros.length){aviso.className='notice error';aviso.textContent='Não há registros para exportar.';return;}
       if(r.baseParcial||r.limiteRegistros){aviso.className='notice error';aviso.textContent='Existem registros fora do limite da consulta. Reduza o período ou os filtros para gerar um relatório completo.';return;}
       if(typeof XLSX==='undefined'){aviso.className='notice error';aviso.textContent='Biblioteca Excel indisponível. Verifique a conexão.';return;}
-      const linhas=r.registros.map(x=>[x.dataHora,String(x.op),String(x.produto),String(x.injetora),x.producaoKg,x.economiaKg,x.adicionalKg,x.status,x.masterEstrutura,x.ultimaContraprova]);
-      const ws=XLSX.utils.aoa_to_sheet([['Data/hora','OP','Produto','Injetora','Produção (kg)','Economia (kg)','Adicional (kg)','Status','Master estrutura (%)','Última contraprova (%)'],...linhas]);
-      ws['!cols']=[{wch:23},{wch:22},{wch:24},{wch:16},{wch:20},{wch:20},{wch:20},{wch:22},{wch:24},{wch:27}];
-      ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:linhas.length,c:9}})};
-      for(let i=1;i<=linhas.length;i++)for(const j of [4,5,6,8,9]){const cel=ws[XLSX.utils.encode_cell({r:i,c:j})];if(cel&&cel.t==='n')cel.z=j>=8?'0.00"%"':'#,##0.00';}
+      if(!await confirmarExportacaoMaster(aviso))return;
+      const cab=['Data/hora','OP','Produto','Injetora','Produção (kg)','Economia (kg)','Adicional (kg)','Status','Master estrutura (%)','Real aplicado (%)','Última contraprova (%)','Primeira produção',...colunasAuditoriaMaster(r)];
+      const linhas=r.registros.map(x=>[x.dataHora,String(x.op),String(x.produto),String(x.injetora),x.producaoKg,
+        x.economiaKg,x.adicionalKg,x.status,x.masterEstrutura,x.realAplicado,x.ultimaContraprova,x.primeiraProducao,...valoresAuditoriaMaster(r,x)]);
+      const ws=XLSX.utils.aoa_to_sheet([cab,...linhas]);
+      ws['!cols']=[23,22,24,16,20,20,20,22,24,22,27,23,...(r.temAuditorias?[21,21]:[])].map(wch=>({wch}));
+      ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:linhas.length,c:cab.length-1}})};
+      for(let i=1;i<=linhas.length;i++)for(const j of [4,5,6,8,9,10]){const cel=ws[XLSX.utils.encode_cell({r:i,c:j})];if(cel&&cel.t==='n')cel.z=j>=8?'0.00"%"':'#,##0.00';}
       const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Registros');
       try{XLSX.writeFile(wb,`SPILTAG_Registros_${r.periodo.inicio}_a_${r.periodo.fim}.xlsx`);aviso.className='notice ok';aviso.textContent='Relatório Excel gerado com os registros consultados.';}
       catch(e){aviso.className='notice error';aviso.textContent='Não foi possível gerar o Excel.';}
@@ -1269,7 +1490,10 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     document.getElementById('abrirHistorico157').addEventListener('click',()=>alternarGestao148('historico'));
 
     function alternarGestao148(aba){
-      const titulos={painel:'Painel de Gestão',registros:'Registros de aplicação',importacao:'Importação de estruturas',aditivos:'Cadastro de aditivos',injetoras:'Cadastro de injetoras',dosadores:'Cadastro de dosadores',usuarios:'Usuários',historico:'Consultas e contraprovas',config173:'Tolerância e destinatários'};
+      if(!abaPermitidaMaster(aba))return;
+      document.getElementById('painelAcessosMaster').hidden=aba!=='acessos';
+      document.getElementById('abaAcessosMaster').classList.toggle('ativo',aba==='acessos');
+      const titulos={painel:'Painel de Gestão',registros:'Registros de aplicação',importacao:'Importação de estruturas',aditivos:'Cadastro de aditivos',injetoras:'Cadastro de injetoras',dosadores:'Cadastro de dosadores',usuarios:'Usuários',historico:'Consultas e contraprovas',config173:'Tolerância e destinatários',acessos:'Configurações gerais'};
       document.getElementById('gestaoTituloSecao').textContent=titulos[aba]||'Painel de Gestão';
       document.getElementById('painelGeral157').hidden=aba!=='painel';
       document.getElementById('painelRegistros157').hidden=aba!=='registros';
@@ -1292,12 +1516,13 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       document.getElementById('abaUsuarios160').classList.toggle('ativo',aba==='usuarios');
       if(aba==='aditivos') carregarAditivos148();
       if(aba==='injetoras') { limparFormularioInjetora149(); carregarInjetoras149(); }
-      if(aba==='usuarios') {carregarUsuarios160();carregarPermissoes174();}
+      if(aba==='usuarios')carregarUsuarios160();
+      if(aba==='acessos')carregarAcessosMaster();
       if(aba==='dosadores') {limparDosador151();carregarDosadores151();}
     }
 
     let destinatarios173=[];
-    async function carregarConfig173(){const aviso=document.getElementById('avisoConfig173');aviso.textContent='Carregando...';try{const r=await requisicao({acao:'listarConfiguracoes173',token:tokenSessao});if(!r.sucesso)throw Error(r.mensagem);document.getElementById('tol173').value=r.tolerancia;destinatarios173=r.destinatarios;const corpo=document.getElementById('listaDest173');corpo.replaceChildren();r.destinatarios.forEach(d=>{const tr=document.createElement('tr');[d.nome,d.setor,d.email,d.ativo?'Ativo':'Inativo'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});const td=document.createElement('td'),btn=document.createElement('button');btn.textContent='Editar';btn.type='button';btn.className='secundario';btn.addEventListener('click',()=>{document.getElementById('idDest173').value=d.id;document.getElementById('nomeDest173').value=d.nome;document.getElementById('setorDest173').value=d.setor;document.getElementById('emailDest173').value=d.email;document.getElementById('ativoDest173').value=d.ativo?'SIM':'NAO';});td.append(btn);tr.append(td);corpo.append(tr);});aviso.textContent='Configurações carregadas.';}catch(e){aviso.textContent=e.message;}}
+    async function carregarConfig173(){const aviso=document.getElementById('avisoConfig173');aviso.textContent='Carregando...';try{const r=await requisicao({acao:'listarConfiguracoes173',token:tokenSessao});if(!r.sucesso)throw Error(r.mensagem);document.getElementById('tol173').value=r.tolerancia;destinatarios173=r.destinatarios;const corpo=document.getElementById('listaDest173');corpo.replaceChildren();r.destinatarios.forEach(d=>{const tr=document.createElement('tr');[d.nome,d.setor,d.email,d.ativo?'Ativo':'Inativo'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});const td=document.createElement('td'),btn=document.createElement('button');btn.textContent='Editar';btn.type='button';btn.className='secundario';btn.addEventListener('click',()=>{document.getElementById('idDest173').value=d.id;document.getElementById('nomeDest173').value=d.nome;document.getElementById('setorDest173').value=d.setor;document.getElementById('emailDest173').value=d.email;document.getElementById('ativoDest173').value=d.ativo?'SIM':'NAO';});btn.hidden=!temAcessoMaster('salvarDestinatario173');td.append(btn);tr.append(td);corpo.append(tr);});aviso.textContent='Configurações carregadas.';}catch(e){aviso.textContent=e.message;}}
     document.getElementById('abaConfig173').addEventListener('click',()=>alternarGestao148('config173'));
     document.getElementById('salvarTol173').addEventListener('click',async function(){this.disabled=true;try{const r=await requisicao({acao:'salvarTolerancia173',token:tokenSessao,valor:document.getElementById('tol173').value});document.getElementById('avisoConfig173').textContent=r.mensagem||'Concluído';if(r.sucesso)await carregarConfig173();}catch(e){document.getElementById('avisoConfig173').textContent=e.message;}finally{this.disabled=false;}});
     document.getElementById('formDest173').addEventListener('submit',async function(e){e.preventDefault();const b=this.querySelector('button[type=submit]');b.disabled=true;try{const r=await requisicao({acao:'salvarDestinatario173',token:tokenSessao,id:document.getElementById('idDest173').value,nome:document.getElementById('nomeDest173').value,setor:document.getElementById('setorDest173').value,email:document.getElementById('emailDest173').value,tipos:'CADEIA_AJUDA',ativo:document.getElementById('ativoDest173').value==='SIM'});document.getElementById('avisoConfig173').textContent=r.mensagem||'Concluído';if(r.sucesso){this.reset();document.getElementById('idDest173').value='';await carregarConfig173();}}catch(e){document.getElementById('avisoConfig173').textContent=e.message;}finally{b.disabled=false;}});
@@ -1320,21 +1545,6 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         aviso.append(txt,sim,nao);
       });
     }
-    async function carregarPermissoes174(){
-      const painel=document.getElementById('permissoes174');
-      painel.hidden=true;
-      try{const r=await requisicao({acao:'listarPermissoes174',token:tokenSessao});
-        if(!r.sucesso)return;
-        painel.hidden=false;
-        document.getElementById('listaPerm174').textContent='Gestores autorizados: '+(r.delegados.length?r.delegados.join(', '):'nenhum');
-      }catch(e){}
-    }
-    document.getElementById('salvarPerm174').addEventListener('click',async()=>{
-      const b=document.getElementById('salvarPerm174'),aviso=document.getElementById('avisoPerm174');b.disabled=true;
-      try{const r=await requisicao({acao:'salvarPermissao174',token:tokenSessao,matricula:document.getElementById('matriculaPerm174').value.trim(),autorizar:document.getElementById('autorizarPerm174').value==='SIM'});
-        aviso.textContent=r.mensagem||'Concluído';if(r.sucesso)await carregarPermissoes174();
-      }catch(e){aviso.textContent=e.message;}finally{b.disabled=false;}
-    });
     async function carregarUsuarios160(){
       const aviso=document.getElementById('avisoUsuarios160');
       const tbody=document.getElementById('listaUsuarios160');
@@ -1342,6 +1552,10 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       try {
         const r=await requisicao({acao:'listarUsuarios160',token:tokenSessao});
         if(!r.sucesso) throw new Error(r.mensagem||'Falha na consulta.');
+        const campo=document.getElementById('matricula160');
+        if(r.sugestaoMatricula&&(!campo.value||campo.value===campo.dataset.sugestao)){
+          campo.value=r.sugestaoMatricula;campo.dataset.sugestao=r.sugestaoMatricula;
+        }
         (r.usuarios||[]).forEach(u=>{
           const tr=document.createElement('tr');
           [u.matricula,u.nome,u.perfil==='GESTAO'?'Gestão':'Produção',u.ativo?'Ativo':'Inativo'].forEach(valor=>{
@@ -1384,6 +1598,9 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
             painel.hidden=false;
             document.getElementById('nomeEditar164').focus();
           });
+          botaoEditar.hidden=u.matricula==='00001'||!temAcessoMaster('editarUsuario164');
+          botaoSenha.hidden=(u.matricula==='00001'&&!keyUserMaster)||!temAcessoMaster('redefinirSenhaUsuario162');
+          botao.hidden=u.matricula==='00001'||!temAcessoMaster('alterarSituacaoUsuario161');
           acoes.appendChild(botaoEditar);
           acoes.appendChild(botaoSenha);
           acoes.appendChild(botao);celula.appendChild(acoes);tr.appendChild(celula);tbody.appendChild(tr);
@@ -1461,7 +1678,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           (r.limiteBase?' Pesquisa limitada às últimas 5.000 aplicações; refine os filtros se necessário.':'');
         r.registros.forEach(reg=>{
           const caixa=document.createElement('div');caixa.className='resultado';
-          const titulo=document.createElement('h4');titulo.textContent='OP '+reg.op+' | '+reg.produto+' | '+reg.status;
+          const titulo=document.createElement('h4');titulo.textContent=(reg.auditoria?'Auditoria — ':'')+'OP '+reg.op+' | '+reg.produto+' | '+reg.status;
           const detalhes=document.createElement('p');detalhes.style.textAlign='left';
           detalhes.textContent=reg.dataHora+' | Injetora: '+reg.injetora+' | Dosador: '+reg.dosador+
             ' | Responsável: '+reg.responsavel+' | Master previsto: '+reg.masterEstrutura+
@@ -1505,6 +1722,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           const td=document.createElement('td');
           const botao=document.createElement('button');botao.type='button';botao.textContent='Editar';botao.className='secundario';
           botao.style.cssText='width:auto;margin:0;padding:8px 12px';
+          botao.hidden=!temAcessoMaster('salvarInjetora149');
           botao.addEventListener('click',()=>{
             document.getElementById('idInjetoraEdicao').value=inj.id;
             document.getElementById('nomeInjetora').value=inj.nome;
@@ -1545,6 +1763,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           const tr=document.createElement('tr');
           for(const valor of [a.codigo,a.descricao,a.classificacao,a.ativo?'Ativo':'Inativo']){const td=document.createElement('td');td.textContent=valor;tr.appendChild(td);}
           const td=document.createElement('td'),botao=document.createElement('button');botao.type='button';botao.textContent='Editar';botao.className='secundario';botao.style.cssText='width:auto;margin:0;padding:8px 12px';
+          botao.hidden=!temAcessoMaster('salvarAditivo148');
           botao.addEventListener('click',()=>{document.getElementById('codigoAditivo').value=a.codigo;document.getElementById('descricaoAditivo').value=a.descricao;document.getElementById('classeAditivo').value=a.classificacao;document.getElementById('ativoAditivo').value=a.ativo?'SIM':'NAO';document.getElementById('codigoAditivo').focus();});
           td.appendChild(botao);tr.appendChild(td);corpo.appendChild(tr);
         }
@@ -1572,7 +1791,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       document.getElementById('tempoImportacao190').textContent=tempo;
     }
     document.getElementById('confirmarImportacao').addEventListener('click', async function() {
-      if(!tokenSessao||perfilSessao!=='GESTAO'||!linhasImportacao)return;
+      if(!tokenSessao||!temAcessoMaster('iniciarImportacao181')||!linhasImportacao)return;
       if(!(await confirmarPersonalizado148()))return;
       const botao=this;botao.disabled=true;
       const aviso=document.getElementById('avisoImportacao');
@@ -1628,6 +1847,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     document.getElementById('formOP').addEventListener('submit', async function(e) {
       limparAvisoVerde155();
       e.preventDefault();
+      if(consultandoLeitura173||gravando150||!temAcessoMaster('consultarOP146'))return;
       const avisoOP = document.getElementById('avisoOP');
       const botao = document.getElementById('consultarOP');
       document.getElementById('resultadoOP').hidden = true;
@@ -1637,8 +1857,38 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       botao.disabled = true;
       avisoOP.textContent = 'Consultando estrutura...';
       try {
-        const r = await requisicao({acao:'consultarOP146',token:tokenSessao,etiqueta:document.getElementById('etiquetaOP').value.trim().replace(/}/g,'|')});
-        if (!r.sucesso) { avisoOP.textContent = r.mensagem || 'Consulta não realizada.'; return; }
+        const campoEtiqueta=document.getElementById('etiquetaOP'),etiqueta=campoEtiqueta.value.trim().replace(/}/g,'|');
+        const r=await requisicao({acao:'consultarOP146',token:tokenSessao,etiqueta});
+        if(etiqueta!==campoEtiqueta.value.trim().replace(/}/g,'|')||telaProducao.hidden)return;
+        if(!r.sucesso){
+          avisoOP.textContent=r.mensagem||'Consulta não realizada.';
+          if(r.idPendencia&&temAcessoMaster('consultarOcorrencia152'))await consultarEstado152(r.idPendencia);
+          return;
+        }
+        reiniciarEmail155();
+        document.getElementById('painelNC152').hidden=true;
+        idOcorrencia152=null;estadoOcorrencia152=null;
+        document.getElementById('responsavelRecalibragem152').value='';
+        document.getElementById('novoRealMaster').value='';
+        document.getElementById('novaContraprova152').value='';
+        const podeRegistrar=temAcessoMaster(r.auditoria?'registrarAuditoria':'registrarAplicacao150')&&temAcessoMaster('listarDosadores151');
+        r.etiqueta=etiqueta;
+        if(!r.auditoria&&r.estruturaValida&&podeRegistrar) {
+          const resposta=await perguntarMaster('É a primeira produção do item abaixo?',r.produto+'\n'+r.descricao,'Sim','Não',true);
+          if(!resposta){avisoOP.textContent='Consulta cancelada. Leia a etiqueta para consultar novamente.';ultimaLeitura173='';return;}
+          r.primeiraProducao=resposta==='sim';
+        }
+        const aud=r.auditoria,caixa=document.getElementById('caixasOP');
+        caixa.min=aud?aud.caixaMinima:1;
+        caixa.max=aud?aud.caixas:1000000;
+        caixa.placeholder=aud?aud.caixaMinima+' a '+aud.caixas:'';
+        document.getElementById('rotuloCaixasMaster').textContent=aud?'Em qual caixa a OP está?':'Quantidade de caixas';
+        document.getElementById('grupoFrascosMaster').hidden=!!aud||!podeRegistrar;
+        caixa.parentElement.hidden=!podeRegistrar;
+        document.getElementById('injetoraOP').parentElement.hidden=!podeRegistrar;
+        document.getElementById('formAplicacao150').hidden=!podeRegistrar;
+        document.getElementById('tituloRegistroMaster').textContent=aud?'Auditoria de aplicação':'Registro de aplicação e contraprova inicial';
+        document.getElementById('salvarAplicacao150').textContent=aud?'Registrar auditoria':'Registrar aplicação';
         const d = document.getElementById('dadosOP'); d.replaceChildren();
         const campos = [['OP',r.op],['Produto',r.produto],['Descrição',r.descricao],['Peso líquido',Number.isFinite(r.pesoLiquido)?(new Intl.NumberFormat('pt-BR',{maximumFractionDigits:3}).format(r.pesoLiquido*1000)+' g'):'Não informado'],['Master de cor',r.masterPercentual+'%'],['Total estrutura',r.somaPercentual+'%']];
         for (const [k,v] of campos) { const el=document.createElement('span');el.textContent=k+': '+v;d.appendChild(el); }
@@ -1656,8 +1906,8 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         document.getElementById('avisoAplicacao150').textContent = r.estruturaValida ?
           'Preencha os campos para registrar.' : 'Estrutura inválida: registro bloqueado.';
         document.getElementById('resultadoOP').hidden=false;ajustarPendentes173();
-        try {await carregarDosadoresProducao151();} catch(_) {document.getElementById('avisoAplicacao150').textContent='Não foi possível carregar os dosadores.';document.getElementById('salvarAplicacao150').disabled=true;}
-        avisoOP.textContent='Consulta concluída. Nenhum dado foi gravado.';
+        try {if(podeRegistrar)await carregarDosadoresProducao151();} catch(_) {document.getElementById('avisoAplicacao150').textContent='Não foi possível carregar os dosadores.';document.getElementById('salvarAplicacao150').disabled=true;}
+        avisoOP.textContent=aud?'OP com registro inicial. Preencha os dados da auditoria.':'Consulta concluída.';
       } catch(_) { avisoOP.textContent='Falha na comunicação com o servidor.'; }
       finally {botao.disabled=false;consultandoLeitura173=false;}
     });
