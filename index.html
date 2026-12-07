@@ -200,6 +200,8 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       <div class="linha-acoes"><button id="sair" type="button">Sair do sistema</button></div>
     </section>
     <section id="telaProducao" hidden>
+      <p id="avisoEsperaOutlook155" class="notice" role="status" hidden>Preparando e-mail e abrindo o Outlook. Aguarde!</p>
+      <div id="conteudoProducao155">
       <h2 style="font-size:19px;margin-top:25px">PRODUÇÃO — Consulta de OP</h2>
       <p style="text-align:left">Leia a etiqueta no formato PRODUTO|OP|SEQUENCIAL| ou PRODUTO}OP}SEQUENCIAL}.</p>
       <form id="formOP">
@@ -265,6 +267,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <div class="dash-tabela" style="overflow-x:auto"><table><thead><tr><th>Data</th><th>OP</th><th>Produto</th><th>Injetora</th><th>Estrutura</th><th>Última contraprova</th><th>Status</th><th>Responsável</th></tr></thead><tbody id="listaPendentes153"></tbody></table></div>
       </section>
       <button id="voltarInicio" class="voltar" type="button">Voltar ao início</button>
+      </div>
     </section>
     <section id="telaGestao" hidden>
       <div class="gestao-shell"><aside class="gestao-sidebar"><div class="gestao-brand"><img src="logo-spiltag.png" alt="Spiltag"></div><nav class="abas-gestao" aria-label="Menu da Gestão">
@@ -776,6 +779,8 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     }
     document.getElementById('confirmarRecalibragem152').addEventListener('click',e=>gravarSegundaMaster(e.currentTarget,true));
     document.getElementById('validarContraprova152').addEventListener('click',e=>gravarSegundaMaster(e.currentTarget,false));
+    avancarAoPressionarEnter(['responsavelRecalibragem152','novoRealMaster','novaContraprova152']
+      .map(id=>document.getElementById(id)));
     let idEmailPreparado154=null;
     let linkOutlook155=null, emailCompletoMaster=null;
     let confirmandoEnvio154=false;
@@ -784,11 +789,16 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       clearTimeout(timerConfirmacaoEnvio155);
       timerConfirmacaoEnvio155=null;
     }
+    function exibirEsperaOutlook155(aguardando){
+      document.getElementById('avisoEsperaOutlook155').hidden=!aguardando;
+      document.getElementById('conteudoProducao155').hidden=aguardando;
+    }
     function mostrarConfirmacaoEnvio155(){
       if(!idEmailPreparado154||!tokenSessao||telaProducao.hidden||
          estadoOcorrencia152?.idAplicacao!==idEmailPreparado154||
          !temAcessoMaster('confirmarEnvioCadeia154')||confirmandoEnvio154)return;
       cancelarConfirmacaoAgendada155();
+      document.getElementById('avisoEsperaOutlook155').hidden=true;
       document.getElementById('avisoEnvio154').textContent='';
       document.getElementById('confirmarRetorno155').hidden=true;
       document.getElementById('modalEnvio154').hidden=false;
@@ -799,8 +809,17 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       cancelarConfirmacaoAgendada155();
       document.getElementById('confirmarRetorno155').hidden=true;
       document.getElementById('statusNC152').textContent='Confira e envie o e-mail no Outlook.';
-      window.location.href=linkOutlook155;
-      if(temAcessoMaster('confirmarEnvioCadeia154')){
+      const podeConfirmar=temAcessoMaster('confirmarEnvioCadeia154');
+      exibirEsperaOutlook155(podeConfirmar);
+      try{
+        window.location.href=linkOutlook155;
+      }catch(e){
+        exibirEsperaOutlook155(false);
+        document.getElementById('statusNC152').textContent='Não foi possível abrir o Outlook. Tente reabrir em Opções do e-mail.';
+        document.getElementById('opcoesOutlook155').open=true;
+        return;
+      }
+      if(podeConfirmar){
         timerConfirmacaoEnvio155=setTimeout(()=>{
           timerConfirmacaoEnvio155=null;
           mostrarConfirmacaoEnvio155();
@@ -815,6 +834,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     }
     function reiniciarEmail155() {
       cancelarConfirmacaoAgendada155();
+      exibirEsperaOutlook155(false);
       idEmailPreparado154=null;
       linkOutlook155=null;emailCompletoMaster=null;
       document.getElementById('abrirEmail152').hidden=false;
@@ -847,7 +867,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       const btn=this;
       const ocorrencia=estadoOcorrencia152,token=tokenSessao;
       btn.disabled=true;
-      document.getElementById('statusNC152').textContent='Preparando o e-mail completo...';
+      exibirEsperaOutlook155(true);
       try{
         const r=await requisicao({acao:'prepararEmailCadeia154',token,idAplicacao:ocorrencia.idAplicacao});
         if(tokenSessao!==token||estadoOcorrencia152!==ocorrencia||telaProducao.hidden)return;
@@ -864,7 +884,11 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         document.getElementById('passoOutlook155').hidden=false;
         btn.hidden=true;
         abrirOutlookPreparado155();
-      }catch(e){document.getElementById('statusNC152').textContent=e.message;}
+      }catch(e){
+        if(tokenSessao!==token||estadoOcorrencia152!==ocorrencia||telaProducao.hidden)return;
+        exibirEsperaOutlook155(false);
+        document.getElementById('statusNC152').textContent=e.message;
+      }
       finally{btn.disabled=false;}
     });
     document.getElementById('copiarEmailMaster').addEventListener('click',async()=>{
@@ -881,6 +905,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     document.getElementById('naoEnvio154').addEventListener('click',function(){
       if(confirmandoEnvio154)return;
       document.getElementById('modalEnvio154').hidden=true;
+      exibirEsperaOutlook155(false);
       document.getElementById('statusNC152').textContent=
         'Envie o e-mail no Outlook e volte para confirmar.';
       const confirmar=document.getElementById('confirmarRetorno155');
@@ -986,13 +1011,16 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     }
     const camposAplicacao150=['injetoraOP','caixasOP','frascosOP','dosador150','responsavel150','real150','contra150']
       .map(id=>document.getElementById(id));
-    camposAplicacao150.forEach((campo,i)=>campo.addEventListener('keydown',e=>{
-      if(e.key!=='Enter'||e.isComposing||e.defaultPrevented)return;
-      e.preventDefault();
-      if(e.repeat)return;
-      const proximo=camposAplicacao150.slice(i+1).find(el=>!el.disabled&&!el.closest('[hidden]'));
-      proximo?.focus();
-    }));
+    function avancarAoPressionarEnter(campos){
+      campos.forEach((campo,i)=>campo.addEventListener('keydown',e=>{
+        if(e.key!=='Enter'||e.isComposing||e.defaultPrevented)return;
+        e.preventDefault();
+        if(e.repeat)return;
+        const proximo=campos.slice(i+1).find(el=>!el.disabled&&!el.closest('[hidden]'));
+        proximo?.focus();
+      }));
+    }
+    avancarAoPressionarEnter(camposAplicacao150);
     let tentativaMaster=null;
     function atualizarPrevia150() {
       const campo=document.getElementById('previa150'),contra=numero150(document.getElementById('contra150').value);
