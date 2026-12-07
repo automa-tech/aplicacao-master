@@ -248,11 +248,14 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
             <p>Não conformidade persistente. Acione a Cadeia de Ajuda.</p>
             <button id="abrirEmail152" type="button">Preparar e-mail da Cadeia de Ajuda</button>
             <div id="passoOutlook155" class="resultado" hidden>
-              <p id="avisoOutlook155">E-mail preparado. Abra o Outlook, confira os destinatários e envie.</p>
-              <button id="abrirOutlook155" type="button">Abrir Outlook com e-mail preparado</button>
-              <button id="copiarEmailMaster" type="button" class="secundario">Copiar e-mail completo</button><button id="confirmarRetorno155" type="button" class="secundario" hidden>Já abri o Outlook — continuar</button>
+              <details id="opcoesOutlook155">
+                <summary>Opções do e-mail</summary>
+                <p id="avisoOutlook155" role="status"></p>
+                <button id="abrirOutlook155" type="button">Reabrir Outlook</button>
+                <button id="copiarEmailMaster" type="button" class="secundario">Copiar e-mail completo</button>
+              </details>
+              <button id="confirmarRetorno155" type="button" class="secundario" hidden>Confirmar envio do e-mail</button>
             </div>
-            <div class="notice">O e-mail será preparado no aplicativo de e-mail padrão. Confira e selecione os destinatários antes de enviar.</div>
           </div>
         </section>
       <section id="secaoPendentes153" class="resultado">
@@ -421,7 +424,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
   <div id="modalEnvio154" class="modal-fundo" hidden role="dialog" aria-modal="true" aria-labelledby="tituloEnvio154">
     <div class="modal-caixa">
       <h2 id="tituloEnvio154">Confirmação da Cadeia de Ajuda</h2>
-      <p id="textoEnvio154">O e-mail foi preparado. Confirme somente depois de enviá-lo pelo Outlook.</p>
+      <p>Você enviou o e-mail pelo Outlook? Confirme somente após o envio.</p>
       <div class="modal-botoes">
         <button id="naoEnvio154" class="secundario" type="button">Ainda não enviei</button>
         <button id="simEnvio154" type="button">Sim, enviei</button>
@@ -776,14 +779,33 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     let idEmailPreparado154=null;
     let linkOutlook155=null, emailCompletoMaster=null;
     let confirmandoEnvio154=false;
-    let timerConfirmacao175=null;
-    function agendarConfirmacao175(){
-      if(timerConfirmacao175!==null)clearTimeout(timerConfirmacao175);
-      document.getElementById('statusNC152').textContent='Confira e envie o e-mail no Outlook. A confirmação ficará disponível após 15 segundos.';
-      timerConfirmacao175=setTimeout(()=>{
-        timerConfirmacao175=null;
-        if(idEmailPreparado154&&temAcessoMaster('confirmarEnvioCadeia154'))document.getElementById('confirmarRetorno155').hidden=false;
-      },15000);
+    let timerConfirmacaoEnvio155=null;
+    function cancelarConfirmacaoAgendada155(){
+      clearTimeout(timerConfirmacaoEnvio155);
+      timerConfirmacaoEnvio155=null;
+    }
+    function mostrarConfirmacaoEnvio155(){
+      if(!idEmailPreparado154||!tokenSessao||telaProducao.hidden||
+         estadoOcorrencia152?.idAplicacao!==idEmailPreparado154||
+         !temAcessoMaster('confirmarEnvioCadeia154')||confirmandoEnvio154)return;
+      cancelarConfirmacaoAgendada155();
+      document.getElementById('avisoEnvio154').textContent='';
+      document.getElementById('confirmarRetorno155').hidden=true;
+      document.getElementById('modalEnvio154').hidden=false;
+      document.getElementById('naoEnvio154').focus();
+    }
+    function abrirOutlookPreparado155(){
+      if(!linkOutlook155||!idEmailPreparado154)return;
+      cancelarConfirmacaoAgendada155();
+      document.getElementById('confirmarRetorno155').hidden=true;
+      document.getElementById('statusNC152').textContent='Confira e envie o e-mail no Outlook.';
+      window.location.href=linkOutlook155;
+      if(temAcessoMaster('confirmarEnvioCadeia154')){
+        timerConfirmacaoEnvio155=setTimeout(()=>{
+          timerConfirmacaoEnvio155=null;
+          mostrarConfirmacaoEnvio155();
+        },15000);
+      }
     }
     let avisoVerdeTimer155=null;
     function limparAvisoVerde155() {
@@ -792,14 +814,17 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       if(el.classList.contains('ok')){el.textContent='Aguardando leitura da etiqueta.';el.className='notice';}
     }
     function reiniciarEmail155() {
-      if(timerConfirmacao175!==null){clearTimeout(timerConfirmacao175);timerConfirmacao175=null;}
+      cancelarConfirmacaoAgendada155();
       idEmailPreparado154=null;
       linkOutlook155=null;emailCompletoMaster=null;
+      document.getElementById('abrirEmail152').hidden=false;
       document.getElementById('passoOutlook155').hidden=true;
+      document.getElementById('opcoesOutlook155').open=false;
       document.getElementById('confirmarRetorno155').hidden=true;
       document.getElementById('modalEnvio154').hidden=true;
     }
     function limparOcorrencia154() {
+      clearTimeout(timerLeitura173);
       ultimaLeitura173='';document.getElementById('etiquetaOP').value='';
       document.getElementById('resultadoOP').hidden=true;
       document.getElementById('avisoOP').textContent='Aguardando leitura da próxima etiqueta.';
@@ -820,24 +845,25 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     document.getElementById('abrirEmail152').addEventListener('click',async function(){
       if(!estadoOcorrencia152||estadoOcorrencia152.status!=='NC_CADEIA_AJUDA')return;
       const btn=this;
+      const ocorrencia=estadoOcorrencia152,token=tokenSessao;
       btn.disabled=true;
       document.getElementById('statusNC152').textContent='Preparando o e-mail completo...';
       try{
-        const r=await requisicao({acao:'prepararEmailCadeia154',token:tokenSessao,
-          idAplicacao:estadoOcorrencia152.idAplicacao});
+        const r=await requisicao({acao:'prepararEmailCadeia154',token,idAplicacao:ocorrencia.idAplicacao});
+        if(tokenSessao!==token||estadoOcorrencia152!==ocorrencia||telaProducao.hidden)return;
         if(!r.sucesso)throw new Error(r.mensagem||'Falha ao preparar e-mail.');
         idEmailPreparado154=r.idAplicacao;
         emailCompletoMaster='Para: '+r.destinatarios.join('; ')+'\nAssunto: '+r.assunto+'\n\n'+r.corpo;
         const endereco='mailto:'+r.destinatarios.map(encodeURIComponent).join(';')+'?subject='+encodeURIComponent(r.assunto);
         const completo=endereco+'&body='+encodeURIComponent(r.corpo);
-        linkOutlook155=completo.length<7000?completo:endereco;
-        document.getElementById('avisoOutlook155').textContent=completo.length<7000?
+        const emailLongo=completo.length>=7000;
+        linkOutlook155=emailLongo?endereco:completo;
+        document.getElementById('avisoOutlook155').textContent=!emailLongo?
           'Confira os destinatários e o conteúdo no Outlook.':'E-mail longo. Use Copiar e-mail completo para colar o conteúdo no Outlook.';
+        document.getElementById('opcoesOutlook155').open=emailLongo;
         document.getElementById('passoOutlook155').hidden=false;
-        document.getElementById('confirmarRetorno155').hidden=true;
-        document.getElementById('statusNC152').textContent='E-mail preparado. Clique em Abrir Outlook.';
-        window.location.href=linkOutlook155;
-        agendarConfirmacao175();
+        btn.hidden=true;
+        abrirOutlookPreparado155();
       }catch(e){document.getElementById('statusNC152').textContent=e.message;}
       finally{btn.disabled=false;}
     });
@@ -850,42 +876,31 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         document.getElementById('avisoOutlook155').textContent='O navegador bloqueou a cópia. Confira as permissões de área de transferência.';
       }
     });
-    document.getElementById('abrirOutlook155').addEventListener('click',function(){
-      if(!linkOutlook155||!idEmailPreparado154)return;
-      // O navegador não confirma que o Outlook abriu ou que o e-mail foi enviado.
-      // O acionamento é feito diretamente pelo clique do operador.
-      window.location.href=linkOutlook155;
-      agendarConfirmacao175();
-      document.getElementById('confirmarRetorno155').hidden=true;
-      document.getElementById('avisoOutlook155').textContent=
-        'Confira e envie no Outlook. Se o corpo estiver vazio, use Copiar e-mail completo. Depois volte para confirmar.';
-    });
-    document.getElementById('confirmarRetorno155').addEventListener('click',function(){
-      if(!idEmailPreparado154||!temAcessoMaster('confirmarEnvioCadeia154'))return;
-      document.getElementById('textoEnvio154').textContent=
-        'Você enviou o e-mail pelo Outlook? Confirme SIM somente se o envio foi realizado.';
-      document.getElementById('avisoEnvio154').textContent='';
-      document.getElementById('modalEnvio154').hidden=false;
-    });
+    document.getElementById('abrirOutlook155').addEventListener('click',abrirOutlookPreparado155);
+    document.getElementById('confirmarRetorno155').addEventListener('click',mostrarConfirmacaoEnvio155);
     document.getElementById('naoEnvio154').addEventListener('click',function(){
-      if(timerConfirmacao175!==null){clearTimeout(timerConfirmacao175);timerConfirmacao175=null;}
+      if(confirmandoEnvio154)return;
       document.getElementById('modalEnvio154').hidden=true;
       document.getElementById('statusNC152').textContent=
-        'Envio não confirmado. A ocorrência permanece pendente.';
-      // Mantém o e-mail preparado para nova tentativa, sem registrar acionamento.
+        'Envie o e-mail no Outlook e volte para confirmar.';
+      const confirmar=document.getElementById('confirmarRetorno155');
+      confirmar.hidden=false;
+      confirmar.focus();
     });
     document.getElementById('simEnvio154').addEventListener('click',async function(){
-      if(confirmandoEnvio154||!idEmailPreparado154)return;
+      if(confirmandoEnvio154||!idEmailPreparado154||!temAcessoMaster('confirmarEnvioCadeia154'))return;
       confirmandoEnvio154=true;
       const botao=this;botao.disabled=true;
+      const naoEnvio=document.getElementById('naoEnvio154');naoEnvio.disabled=true;
+      const idAplicacao=idEmailPreparado154,token=tokenSessao;
       const aviso=document.getElementById('avisoEnvio154');
       aviso.textContent='Registrando confirmação do envio...';
       try{
         const r=await requisicao({acao:'confirmarEnvioCadeia154',
-          token:tokenSessao,idAplicacao:idEmailPreparado154,
+          token,idAplicacao,
           chaveRequisicao:crypto.randomUUID(),confirmouEnvio:true});
+        if(token!==tokenSessao||idAplicacao!==idEmailPreparado154)return;
         if(!r.sucesso)throw new Error(r.mensagem||'Falha ao registrar confirmação.');
-        document.getElementById('modalEnvio154').hidden=true;
         reiniciarEmail155();
         limparOcorrencia154();
         const m=document.getElementById('avisoOP');
@@ -900,7 +915,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           avisoVerdeTimer155=null;
         },15000);
       }catch(e){aviso.textContent=e.message;}
-      finally{confirmandoEnvio154=false;botao.disabled=false;}
+      finally{confirmandoEnvio154=false;botao.disabled=false;naoEnvio.disabled=false;}
     });
     let cacheDosadores180=null;
     async function carregarDosadoresProducao151() {
@@ -1858,6 +1873,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     });
     document.getElementById('voltarInicio').addEventListener('click', function() {
       limparAvisoVerde155();
+      reiniciarEmail155();
       telaProducao.hidden = true;
       telaInicial.hidden = false;
     });
