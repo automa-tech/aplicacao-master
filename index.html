@@ -124,8 +124,9 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
 @media(max-width:720px){.gestao-sidebar-bottom{padding:8px 12px 12px}.gestao-sidebar-bottom .gestao-voltar{justify-content:center}.gestao-sidebar-bottom>span{display:none}.gestao-brand img{max-height:52px!important}}
   /* Ajustes Etapa 1.75 */
 #painelConfig173 .linha-tolerancia175{display:flex;align-items:stretch;gap:14px;flex-wrap:wrap;margin:8px 0 24px}
-#painelConfig173 .linha-tolerancia175 input{width:220px;max-width:100%;height:54px;margin:0}
-#painelConfig173 .linha-tolerancia175 button{width:auto;height:54px;margin:0;padding:0 22px}
+#painelConfig173 .linha-tolerancia175 input,#painelConfig173 .linha-tolerancia175 button{height:46px;margin:0}
+#painelConfig173 .linha-tolerancia175 input{width:112px;max-width:100%}
+#painelConfig173 .linha-tolerancia175 button{width:auto;padding:0 16px}
 #listaDest173 td:last-child{text-align:center;vertical-align:middle}
 #listaDest173 td:last-child button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin:0 auto!important;min-width:125px}
 #painelNC152 #blocoRecalibragem152 .nc-campos175{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -213,9 +214,9 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <div style="overflow-x:auto"><table class="tabela-componentes"><thead><tr><th>Código</th><th>Componente</th><th>Tipo</th><th>%</th></tr></thead><tbody id="componentesOP"></tbody></table></div>
         <div class="campo-grupo">
           <div><label for="injetoraOP">Injetora</label><select id="injetoraOP" style="width:100%;padding:13px;border:1px solid #d1d8e1;border-radius:9px"></select></div>
-          <div><label for="caixasOP" id="rotuloCaixasMaster">Quantidade de caixas</label><input id="caixasOP" type="number" min="1" step="1" placeholder="Caixas"></div>
+          <div><label for="caixasOP" id="rotuloCaixasMaster">Quantidade de caixas</label><input id="caixasOP" type="text" inputmode="numeric" autocomplete="off"></div>
         </div>
-        <div id="grupoFrascosMaster"><label for="frascosOP">Frascos por caixa</label><input id="frascosOP" type="number" min="1" step="1"></div>
+        <div id="grupoFrascosMaster"><label for="frascosOP">Frascos por caixa</label><input id="frascosOP" type="text" inputmode="numeric" autocomplete="off"></div>
         <form id="formAplicacao150" autocomplete="off">
           <h3 id="tituloRegistroMaster">Registro de aplicação e contraprova inicial</h3>
           <div class="campo-grupo">
@@ -397,7 +398,7 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         <div class="grade-aditivo">
           <div><label for="filtroOp156">OP</label><input id="filtroOp156" autocomplete="off" placeholder="Todas as OPs"></div>
           <div><label for="filtroProduto156">Produto</label><input id="filtroProduto156" autocomplete="off" placeholder="Todos os produtos"></div>
-          <div><label for="filtroStatus156">Status</label><select id="filtroStatus156"><option value="">Todos</option><option value="CONFORME">CONFORME</option><option value="NAO_CONFORME">Não conforme</option></select></div>
+          <div><label for="filtroStatus156">Status</label><select id="filtroStatus156"><option value="">TODOS</option><option value="CONFORME">CONFORME</option><option value="NAO_CONFORME">NÃO CONFORME</option></select></div>
         </div>
         <button id="buscarHistorico156" type="button">Consultar histórico</button>
         <div id="avisoHistorico156" class="notice" role="status" aria-live="polite">Utilize os filtros e clique em Consultar histórico.</div>
@@ -429,9 +430,9 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     </div>
   </div>
   <dialog id="confirmaMaster" aria-labelledby="tituloConfirmaMaster">
-    <h2 id="tituloConfirmaMaster"></h2><p id="detalhesConfirmaMaster"></p>
+    <h2 id="tituloConfirmaMaster" tabindex="-1"></h2><p id="detalhesConfirmaMaster"></p>
     <div class="modal-botoes"><button type="button" id="aceitaMaster"></button>
-      <button type="button" id="voltaMaster" class="secundario"></button><button type="button" id="cancelaMaster" class="secundario" hidden>Cancelar</button></div>
+      <button type="button" id="voltaMaster" class="secundario"></button></div>
   </dialog>
   <div class="waves" aria-hidden="true"></div>
   <script>
@@ -524,20 +525,20 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       acao:'salvarAuditoriaAtiva',ativo:document.getElementById('auditoriaAtivaMaster').checked
     }));
     const dialogoMaster=document.getElementById('confirmaMaster');
-    function perguntarMaster(titulo,texto,sim,nao,temCancelar=false) {
-      document.getElementById('tituloConfirmaMaster').textContent=titulo;
+    function perguntarMaster(titulo,texto,sim,nao,respostaObrigatoria=false) {
+      const cabecalho=document.getElementById('tituloConfirmaMaster');
+      cabecalho.textContent=titulo;
       document.getElementById('detalhesConfirmaMaster').textContent=texto;
       const aceita=document.getElementById('aceitaMaster'),volta=document.getElementById('voltaMaster');
-      const cancela=document.getElementById('cancelaMaster');
-      aceita.textContent=sim;volta.textContent=nao;cancela.hidden=!temCancelar;
+      aceita.textContent=sim;volta.textContent=nao;
       dialogoMaster.returnValue='';
+      dialogoMaster.oncancel=respostaObrigatoria?e=>e.preventDefault():null;
       aceita.onclick=()=>dialogoMaster.close('sim');
       volta.onclick=()=>dialogoMaster.close('nao');
-      cancela.onclick=()=>dialogoMaster.close();
       return new Promise(resolve=>{
         dialogoMaster.addEventListener('close',()=>resolve(dialogoMaster.returnValue||null),{once:true});
         dialogoMaster.showModal();
-        (temCancelar?cancela:volta).focus();
+        (respostaObrigatoria?cabecalho:volta).focus();
       });
     }
     function formatarPctMaster(v) {
@@ -962,8 +963,21 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
     }
     function numero150(valor) {
       const t = String(valor).trim().replace(',', '.');
-      return /^\\d+(?:\\.\\d{1,4})?$/.test(t) ? Number(t) : NaN;
+      return /^\d+(?:\.\d{1,4})?$/.test(t) ? Number(t) : NaN;
     }
+    function quantidade150(campo) {
+      const valor=campo.value.trim();
+      return /^\d+$/.test(valor)?Number(valor):NaN;
+    }
+    const camposAplicacao150=['injetoraOP','caixasOP','frascosOP','dosador150','responsavel150','real150','contra150']
+      .map(id=>document.getElementById(id));
+    camposAplicacao150.forEach((campo,i)=>campo.addEventListener('keydown',e=>{
+      if(e.key!=='Enter'||e.isComposing||e.defaultPrevented)return;
+      e.preventDefault();
+      if(e.repeat)return;
+      const proximo=camposAplicacao150.slice(i+1).find(el=>!el.disabled&&!el.closest('[hidden]'));
+      proximo?.focus();
+    }));
     let tentativaMaster=null;
     function atualizarPrevia150() {
       const campo=document.getElementById('previa150'),contra=numero150(document.getElementById('contra150').value);
@@ -982,16 +996,30 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       }
       const consulta=consultaAtual150,aud=consulta.auditoria;
       const injetora=document.getElementById('injetoraOP'),dosador=document.getElementById('dosador150');
-      const caixa=Number(document.getElementById('caixasOP').value);
-      const frascos=aud?aud.frascos:Number(document.getElementById('frascosOP').value);
+      const caixa=quantidade150(document.getElementById('caixasOP'));
+      const frascos=aud?aud.frascos:quantidade150(document.getElementById('frascosOP'));
       const responsavel=document.getElementById('responsavel150').value.trim();
       const masterReal=numero150(document.getElementById('real150').value);
       const contraprova=numero150(document.getElementById('contra150').value);
-      if(!tentativaMaster&&(!injetora.value||!dosador.value||!responsavel||!(masterReal>0&&masterReal<=100)||
-         !(contraprova>=0&&contraprova<=100)||!Number.isSafeInteger(caixa)||caixa<(aud?aud.caixaMinima:1)||
-         caixa>(aud?aud.caixas:1000000)||!Number.isSafeInteger(frascos)||frascos<1||frascos>1000000)){
-        aviso.textContent='Preencha os campos com valores válidos.';
-        return;
+      if(!tentativaMaster) {
+        const caixaMinima=aud?aud.caixaMinima:1,caixaMaxima=aud?aud.caixas:1000000;
+        const validacoes=[
+          [!!injetora.value,'Selecione uma injetora.'],
+          [Number.isSafeInteger(caixa)&&caixa>=caixaMinima&&caixa<=caixaMaxima,
+            'Informe '+(aud?'a caixa atual':'a quantidade de caixas')+' com um número inteiro de '+caixaMinima+' a '+caixaMaxima+'.'],
+          [Number.isSafeInteger(frascos)&&frascos>=1&&frascos<=1000000,'Informe o número de frascos por caixa com um inteiro de 1 a 1.000.000.'],
+          [!!dosador.value,'Selecione um dosador.'],
+          [!!responsavel,'Informe o responsável.'],
+          [masterReal>0&&masterReal<=100,'Informe o Master real aplicado acima de 0% e até 100%, com até quatro casas decimais.'],
+          [contraprova>=0&&contraprova<=100,'Informe a contraprova de 0% a 100%, com até quatro casas decimais.']
+        ];
+        const invalido=validacoes.findIndex(([valido])=>!valido);
+        if(invalido>=0){
+          aviso.textContent=validacoes[invalido][1];
+          aviso.className='notice error';
+          if(!camposAplicacao150[invalido].closest('[hidden]'))camposAplicacao150[invalido].focus();
+          return;
+        }
       }
       gravando150=true;botao.disabled=true;
       try {
@@ -1874,13 +1902,11 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         const podeRegistrar=temAcessoMaster(r.auditoria?'registrarAuditoria':'registrarAplicacao150')&&temAcessoMaster('listarDosadores151');
         r.etiqueta=etiqueta;
         if(!r.auditoria&&r.estruturaValida&&podeRegistrar) {
-          const resposta=await perguntarMaster('É a primeira produção do item abaixo?',r.produto+'\n'+r.descricao,'Sim','Não',true);
+          const resposta=await perguntarMaster('É a primeira produção do item abaixo?',r.produto+'\n'+r.descricao,'SIM','NÃO',true);
           if(!resposta){avisoOP.textContent='Consulta cancelada. Leia a etiqueta para consultar novamente.';ultimaLeitura173='';return;}
           r.primeiraProducao=resposta==='sim';
         }
         const aud=r.auditoria,caixa=document.getElementById('caixasOP');
-        caixa.min=aud?aud.caixaMinima:1;
-        caixa.max=aud?aud.caixas:1000000;
         caixa.placeholder=aud?aud.caixaMinima+' a '+aud.caixas:'';
         document.getElementById('rotuloCaixasMaster').textContent=aud?'Em qual caixa a OP está?':'Quantidade de caixas';
         document.getElementById('grupoFrascosMaster').hidden=!!aud||!podeRegistrar;
@@ -1899,7 +1925,8 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
         for(const c of r.componentes){const tr=document.createElement('tr');for(const v of [c.codigo,c.descricao,c.tipo+(c.classificacao?' ('+c.classificacao+')':''),c.percentual===null?'Inválido':c.percentual+'%']){const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);}tbody.appendChild(tr);}
         const select=document.getElementById('injetoraOP');select.replaceChildren();
         const vazio=document.createElement('option');vazio.value='';vazio.textContent='Selecione a injetora';select.appendChild(vazio);
-        for(const inj of r.injetoras){const o=document.createElement('option');o.value=inj.id;o.textContent=inj.nome;select.appendChild(o);}
+        const injetorasOrdenadas=[...r.injetoras].sort((a,b)=>comparadorMaster.compare(a.nome,b.nome));
+        for(const inj of injetorasOrdenadas){const o=document.createElement('option');o.value=inj.id;o.textContent=inj.nome;select.appendChild(o);}
         consultaAtual150 = r;
         chaveAtual150 = gerarChave150();
         document.getElementById('salvarAplicacao150').disabled = !r.estruturaValida;
