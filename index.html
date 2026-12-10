@@ -1099,10 +1099,11 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       aviso.textContent = texto;
       aviso.className = erro ? 'notice error' : 'notice';
     }
-    async function requisicao(dados) {
+    async function requisicao(dados, signal) {
       const resposta = await fetch(ENDPOINT, {
         method: 'POST',
         redirect: 'follow',
+        signal,
         headers: {'Content-Type': 'text/plain;charset=UTF-8'},
         body: JSON.stringify(dados),
         cache: 'no-store'
@@ -1236,8 +1237,12 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
       ocupado = true;
       entrar.disabled = true;
       entrar.textContent = 'Validando acesso...';
+      const controlador = new AbortController();
+      const limiteLogin = setTimeout(() => controlador.abort(), 40000);
       try {
-        const dados = await requisicao({acao:'login',matricula:usuario,senha:senha.value});
+        const dados = await requisicao({
+          acao:'login', matricula:usuario, senha:senha.value, incluirAcessos:true
+        }, controlador.signal);
         if(dados.trocarSenha===true){
           document.getElementById('login').hidden=true;
           document.getElementById('formTroca162').hidden=false;
@@ -1251,24 +1256,29 @@ body:not(.gestao) main:has(#telaProducao:not([hidden])){background:#fffffff5}
           senha.value = '';
           return;
         }
-        // Verifica a sessão no servidor antes de exibir o perfil.
-        const confirmacao = await requisicao({acao:'sessao',token:dados.token});
-        if (!confirmacao.sucesso || !['GESTAO','PRODUCAO'].includes(confirmacao.perfil)) {
-          mensagem('Não foi possível validar a sessão.', true);
+        // Compatibilidade com a implantação anterior: acessosAtuais já valida a sessão.
+        const acessos = Array.isArray(dados.acessos)
+          ? dados
+          : await requisicao({acao:'acessosAtuais',token:dados.token}, controlador.signal);
+        if (!acessos.sucesso || !Array.isArray(acessos.acessos) ||
+            !['GESTAO','PRODUCAO'].includes(dados.perfil)) {
+          mensagem(acessos.mensagem || 'Não foi possível validar o acesso.', true);
           senha.value = '';
           return;
         }
-        const acessos=await requisicao({acao:'acessosAtuais',token:dados.token});
-        if(!acessos.sucesso)throw Error(acessos.mensagem);
-        permissoesMaster=new Set(acessos.acessos);
-        keyUserMaster=acessos.keyUser===true;
+        permissoesMaster = new Set(acessos.acessos);
+        keyUserMaster = acessos.keyUser === true;
         tokenSessao = dados.token;
         expiraEm = Number(dados.expiraEm) || 0;
-        mostrarInicial(confirmacao);
+        mostrarInicial(dados);
       } catch (erro) {
-        mensagem('Não foi possível conectar ao sistema. Verifique a conexão e tente novamente.', true);
+        const texto = controlador.signal.aborted
+          ? 'O servidor demorou para responder. Aguarde um momento e tente entrar novamente.'
+          : 'Não foi possível conectar ao sistema. Verifique a conexão e tente novamente.';
+        mensagem(texto, true);
         senha.value = '';
       } finally {
+        clearTimeout(limiteLogin);
         ocupado = false;
         entrar.disabled = false;
         entrar.textContent = 'Entrar';
